@@ -67,4 +67,22 @@ extension Color {
             blue: mixArray[2]
         )
     }
+    
+    /// 元の色相と透明度を保ったまま、彩度と明度を変更した新しいColorを返す
+    func shade(saturation: CGFloat, brightness: CGFloat) -> Color {
+        var hue: CGFloat = 0.0
+        var alpha: CGFloat = 1.0
+        var originalSaturation: CGFloat = 0
+        
+        if UIColor(self).getHue(&hue, saturation: &originalSaturation, brightness: nil, alpha: &alpha) {
+            return Self(
+                hue: hue,
+                saturation: originalSaturation < 0.001 ? 0 : saturation,
+                brightness: brightness,
+                opacity: alpha
+            )
+        } else {
+            return self
+        }
+    }
 }

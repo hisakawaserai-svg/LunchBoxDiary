@@ -23,6 +23,7 @@ struct FrameView: View {
             case .def: DefFrameView(color: color, image: $image, title: title, date: date)
             case .garland: GarlandFrameView(color: color, image: $image, title: title, date: date)
             case .film: FilmFrameView(color: color, image: $image, title: title, date: date)
+            case .watercolor: WatercolorFrameView(color: color, image: $image, title: title, date: date)
             case .polaroid, .cloud, .note, .star, .mascot:
                 DefFrameView(color: color, image: $image, title: title, date: date)
             }

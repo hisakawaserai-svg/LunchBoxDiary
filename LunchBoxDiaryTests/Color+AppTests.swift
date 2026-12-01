@@ -66,4 +66,18 @@ struct ColorTests {
         
         #expect(resultColor?.hexString == expect)
     }
+    
+    // Color.shade()で彩度と明暗が反映されているか
+    @Test(arguments: [
+        ("#808080", "#EBEBEB"),   // 灰色
+        ("#FFFFFF", "#EBEBEB"),   // 白
+        ("#000000", "#EBEBEB"),   // 黒
+        ("#FF0000", "#EBB7B7"),   // 赤(灰色と同じく色相0)
+        ("#9CC3EA", "#B7D1EB"),   // 水色
+        ("#0AA10F", "#B7EBB9")    // 緑
+    ])
+    func shadeTests(base: String, expect: String) {
+        let color = Color(hex: base)?.shade(saturation: 0.22, brightness: 0.92)
+        #expect(color?.hexString == expect)
+    }
 }
