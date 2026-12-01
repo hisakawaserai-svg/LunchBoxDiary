@@ -1,0 +1,147 @@
+//
+//  CreateView.swift
+//  LunchBoxDiary
+//
+//  Created by h S. on 2026/11/11.
+//
+
+import SwiftUI
+import SwiftData
+
+struct CreateView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    
+    @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
+    @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
+    
+    @State private var title: String = ""
+    @State private var mainImage: Data?
+    @State private var thumbImage: Data?
+    @State private var date: Date = Date()
+    @State private var memo: String = ""
+    @State private var frameColor: Color = .pink
+    
+    @State private var scrolledTheme: FrameTheme?
+    @State private var frameTheme: FrameTheme = .def
+    
+    @State private var selectedEventIDs: Set<UUID> = []
+    @Query private var events: [Event]
+    private var selectedEvents: [Event] {
+        events.filter { selectedEventIDs.contains($0.id) }
+    }
+    @State private var selectedWhoID: UUID?
+    @Query private var whos: [Who]
+    private var selectedWho: Who? {
+        whos.first { $0.id == selectedWhoID }
+    }
+    
+    @State private var issues: [ValidationIssue] = []
+    @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
+        if issues.contains(validation) {
+            Text(validation.message)
+                .font(.caption)
+                .foregroundColor(.red)
+        }
+    }
+    private var titleCount: Int { validChar(title) }
+    
+    @State private var uiImage: UIImage?
+    
+    var body: some View {
+        NavigationStack {
+            VStack {
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 16) {
+                        ForEach(FrameTheme.allCases, id: \.self) { t in
+                            FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollPosition(id: $scrolledTheme)
+                .onChange(of: scrolledTheme) {
+                    if let scrolledTheme { frameTheme = scrolledTheme }
+                }
+                .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                Form {
+                    Section(header: Text("")) {
+                        VStack(alignment: .leading) {
+                            TextField("タイトル", text: $title)
+                            HStack {
+                                if issues.contains(.charLimit) {
+                                    textIssue(.charLimit)
+                                } else {
+                                    Text("全角は2文字分")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text("\(titleCount) / \(titleMaxLength)")
+                                    .font(.caption)
+                                    .foregroundColor(titleCount > titleMaxLength ? .red : .secondary)
+                            }
+                        }
+                        VStack(alignment: .leading) {
+                            PhotosPickerSection(uiImage: $uiImage, screenWidthPt: screenWidthPt)
+                            textIssue(.noImage)
+                        }
+                        DatePicker(
+                            "日付",
+                            selection: $date,
+                            displayedComponents: [.date]
+                        )
+                        HStack {
+                            NavigationLink("イベント") { EventManageView(selection: $selectedEventIDs) }
+                            Spacer()
+                            Text("\(selectedEvents.count)件選択中")
+                        }
+                        HStack {
+                            NavigationLink("誰に") {
+                                WhoManageView(selection: $selectedWhoID)
+                            }
+                            Spacer()
+                            Text(selectedWho?.name ?? "未選択")
+                        }
+                        ColorPicker("フレーム色", selection: $frameColor, supportsOpacity: false)
+                        TextField("メモ", text: $memo, axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                            .lineLimit(3...6)
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { dismiss() } label: { Image(systemName: "xmark") }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("保存") {
+                            let recordTitle = normalizedString(title)
+                            let recordMemo = normalizedString(memo)
+                            
+                            issues = ValidationIssue.validate(title: recordTitle ?? "", mainImage: mainImage, thumbImage: thumbImage)
+                            
+                            if issues.isEmpty, let mainImage, let thumbImage {
+                                modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString)))
+                                dismiss()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: uiImage) {
+            let data = uiImage?.jpegData(compressionQuality: 1) ?? Data()
+            mainImage = try? shrinkAndComp(data, px: screenWidthPx(scale: scale, pt: screenWidthPt))
+            thumbImage = try? shrinkAndComp(data)
+        }
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { newWidthPt in
+            screenWidthPt = newWidthPt
+        }
+    }
+}
+
+#Preview {
+    CreateView()
+        .modelContainer(for: [LunchBox.self, Event.self, Who.self])
+}
