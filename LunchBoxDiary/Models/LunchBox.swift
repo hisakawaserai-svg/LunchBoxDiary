@@ -57,12 +57,3 @@ final class Who {
         self.name = name
     }
 }
-
-nonisolated struct Frame: Codable {
-    var theme: FrameTheme
-    var color: String
-}
-
-nonisolated enum FrameTheme: String, Codable, CaseIterable {
-    case def, garland, film, watercolor, polaroid, cloud, note, star, mascot
-}
