@@ -12,14 +12,17 @@ struct PhotoLink<Content: View>: View {
     @Binding var image: UIImage?
     @ViewBuilder let content: () -> Content
     
+    @State private var isShowPreview: Bool = false
+    
     var body: some View {
-        NavigationLink {
-            ImagePreviewView(image: $image)
-                .navigationTransition(.zoom(sourceID: "previewImage", in: ns))
-        } label: {
-            content()
-        }
+        Button { isShowPreview = true } label: { content() }
         .buttonStyle(.plain)
         .matchedTransitionSource(id: "previewImage", in: ns)
+        .fullScreenCover(isPresented: $isShowPreview) {
+            NavigationStack {
+                ImagePreviewView(image: $image)
+            }
+            .navigationTransition(.zoom(sourceID: "previewImage", in: ns))
+        }
     }
 }
