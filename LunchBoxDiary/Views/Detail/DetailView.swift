@@ -20,6 +20,9 @@ struct DetailView: View {
     }
     
     @State private var editingLunch: LunchBox?
+    private var currentLunch: LunchBox? {
+        lunchBoxes.first { $0.id == currentID }
+    }
     
     var body: some View {
         NavigationStack {
@@ -36,13 +39,14 @@ struct DetailView: View {
                 .scrollTargetBehavior(.paging)
                 .scrollPosition(id: $currentID)
             }
+            .navigationTitle(currentLunch?.date.monthDayWeekday ?? "")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("編集") {
-                        let currentLunch = lunchBoxes.first { $0.id == currentID }
                         editingLunch = currentLunch
                     }
                 }

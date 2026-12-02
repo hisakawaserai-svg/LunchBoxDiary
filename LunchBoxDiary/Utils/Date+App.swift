@@ -22,6 +22,17 @@ extension Date {
         case .kanji: return String(format: "%d年%d月%d日", year, month, day)
         }
     }
+    
+    /// 月日と曜日の文字列を返す。例: 12月2日(水)
+    var monthDayWeekday: String {
+        let formatter = DateFormatter()
+        formatter.calendar = .app
+        formatter.locale = Calendar.app.locale
+        formatter.timeZone = Calendar.app.timeZone
+        formatter.dateFormat = "M月d日(E)"
+
+        return formatter.string(from: self)
+    }
 }
 
 enum DateStyle { case dot, slash, kanji }
