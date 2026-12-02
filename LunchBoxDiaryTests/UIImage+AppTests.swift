@@ -36,7 +36,7 @@ struct UIImageAppTests {
         var data = makeDummyUIImage()
         
         for _ in 0..<count {
-            data = data.rotate90()
+            data = data.rotatedClockwise90()
         }
         #expect(data.size.width == width)
         #expect(data.size.height == height)

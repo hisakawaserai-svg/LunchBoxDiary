@@ -24,7 +24,7 @@ struct ImagePreviewView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if canRotatePhoto {
                     Button {
-                        image = image?.rotate90()
+                        image = image?.rotatedClockwise90()
                     } label: {
                         Image(systemName: "rotate.right")
                     }
