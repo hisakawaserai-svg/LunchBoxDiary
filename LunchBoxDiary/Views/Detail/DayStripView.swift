@@ -17,7 +17,7 @@ struct DayStripView: View {
         GeometryReader { geo in
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
-                    LazyHStack {
+                    LazyHStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                             let distance = abs(currentIndex - (dayIndexByID[day.lunches[0].id] ?? 0))
                             let bell = exp(-pow(Double(distance), 2) / 2.4) // 0日=1.0 から、離れるほど 0 に近づく
