@@ -13,49 +13,57 @@ struct ContentView: View {
     @Query(sort: \LunchBox.date, order: .reverse) private var lunchBoxes: [LunchBox]
     
     @State private var isShowCreate: Bool = false
+    @State private var selectedLunch: LunchBox?
 
     var body: some View {
         VStack {
             // 仮
             List {
                 ForEach(lunchBoxes) { lunch in
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text(lunch.title ?? defaultTitle)
-                            Text(lunch.date, format: .dateTime.year().month(.twoDigits).day(.twoDigits))
-                        }
-                        if let events = lunch.events {
+                    Button {
+                        selectedLunch = lunch
+                    } label: {
+                        VStack(alignment: .leading) {
                             HStack {
-                                Text("イベント：")
-                                ForEach(events) { event in
-                                    Text(event.name)
+                                Text(lunch.title ?? defaultTitle)
+                                Text(lunch.date, format: .dateTime.year().month(.twoDigits).day(.twoDigits))
+                            }
+                            if let events = lunch.events {
+                                HStack {
+                                    Text("イベント：")
+                                    ForEach(events) { event in
+                                        Text(event.name)
+                                    }
                                 }
                             }
-                        }
-                        if let w = lunch.who {
-                            HStack {
-                                Text("誰に：")
-                                Text("\(w.name)")
+                            if let w = lunch.who {
+                                HStack {
+                                    Text("誰に：")
+                                    Text("\(w.name)")
+                                }
                             }
+                            Text(lunch.frame.color)
                         }
-                        Text(lunch.frame.color)
                     }
                 }
             }
-                .overlay(alignment: .bottomTrailing) {
-                    Button {
-                        isShowCreate.toggle()
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.largeTitle)
-                            .padding()
-                            
-                    }
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    isShowCreate.toggle()
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.largeTitle)
+                        .padding()
+                        
                 }
+            }
         }
         .frame(maxWidth: .infinity)
         .fullScreenCover(isPresented: $isShowCreate) {
             CreateView()
+        }
+        .sheet(item: $selectedLunch) { lunch in
+            DetailView(lunches: lunchBoxes, startID: lunch.id)
         }
     }
 }

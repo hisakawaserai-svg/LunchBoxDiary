@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ImagePreviewView: View {
+    @Environment(\.canRotatePhoto) private var canRotatePhoto
+    @Environment(\.dismiss) private var dismiss
     @Binding var image: UIImage?
     
     var body: some View {
@@ -20,11 +22,16 @@ struct ImagePreviewView: View {
         }
         .background(Color.black.opacity(0.7).ignoresSafeArea())
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { dismiss() } label: { Image(systemName: "xmark") }
+            }
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    image = image?.rotate90()
-                } label: {
-                    Image(systemName: "rotate.right")
+                if canRotatePhoto {
+                    Button {
+                        image = image?.rotatedClockwise90()
+                    } label: {
+                        Image(systemName: "rotate.right")
+                    }
                 }
             }
         }

@@ -1,0 +1,57 @@
+//
+//  MiniCardView.swift
+//  LunchBoxDiary
+//
+//  Created by h S. on 2026/12/02.
+//
+
+import SwiftUI
+
+struct MiniCardView: View {
+    let color: Color
+    let image: UIImage?
+    var label: Int? = nil
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            if let label {
+                Text("\(label)")
+                    .font(.caption2)
+                    .foregroundStyle(color.textColor)
+            }
+            Group {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Rectangle().fill(Color(hex: "#E3DBD3") ?? .gray)
+                }
+            }
+            .frame(width: 44, height: 42)
+            .clipShape(.rect(cornerRadius: 6))
+        }
+        .frame(width: 52, height: 68)
+        .background(color, in: .rect(cornerRadius: 10))
+    }
+}
+
+#Preview {
+    @Previewable @State var img: UIImage? = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1.0
+        
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 1200), format: format)
+        let data: Data = renderer.jpegData(withCompressionQuality: 1) { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 450, height: 1200))
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 450, y: 0, width: 450, height: 1200))
+        }
+        let uiImage = UIImage(data: data) ?? UIImage()
+        
+        return uiImage
+    }()
+    
+    MiniCardView(color: .pink, image: img, label: 12)
+}

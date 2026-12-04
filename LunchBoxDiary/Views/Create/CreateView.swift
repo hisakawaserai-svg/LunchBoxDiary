@@ -15,17 +15,34 @@ struct CreateView: View {
     @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
     @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
     
-    @State private var title: String = ""
+    init(lunch: LunchBox? = nil) {
+        self.lunch = lunch
+
+        _title = State(initialValue: lunch?.title ?? "")
+        _mainImage = State(initialValue: lunch?.image)
+        _thumbImage = State(initialValue: lunch?.thumbnail)
+        _date = State(initialValue: lunch?.date ?? Date())
+        _memo = State(initialValue: lunch?.memo ?? "")
+        _frameColor = State(initialValue: Color(hex: lunch?.frame.color ?? "#FF2D55") ?? .pink)
+        _frameTheme = State(initialValue: lunch?.frame.theme ?? .def)
+        _scrolledTheme = State(initialValue: lunch?.frame.theme ?? .def)
+        _selectedEventIDs = State(initialValue: Set(lunch?.events?.map(\.id) ?? []))
+        _selectedWhoID = State(initialValue: lunch?.who?.id)
+        _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
+    }
+    private var lunch: LunchBox?
+    
+    @State private var title: String
     @State private var mainImage: Data?
     @State private var thumbImage: Data?
-    @State private var date: Date = Date()
-    @State private var memo: String = ""
-    @State private var frameColor: Color = .pink
+    @State private var date: Date
+    @State private var memo: String
+    @State private var frameColor: Color
     
     @State private var scrolledTheme: FrameTheme?
-    @State private var frameTheme: FrameTheme = .def
+    @State private var frameTheme: FrameTheme
     
-    @State private var selectedEventIDs: Set<UUID> = []
+    @State private var selectedEventIDs: Set<UUID>
     @Query private var events: [Event]
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -122,7 +139,19 @@ struct CreateView: View {
                             issues = ValidationIssue.validate(title: recordTitle ?? "", mainImage: mainImage, thumbImage: thumbImage)
                             
                             if issues.isEmpty, let mainImage, let thumbImage {
-                                modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString)))
+                                if let lunch {
+                                    lunch.title = recordTitle
+                                    lunch.image = mainImage
+                                    lunch.thumbnail = thumbImage
+                                    lunch.date = date.startOfDay
+                                    lunch.memo = recordMemo
+                                    lunch.events = selectedEvents
+                                    lunch.who = selectedWho
+                                    lunch.frame.theme = frameTheme
+                                    lunch.frame.color = frameColor.hexString
+                                } else {
+                                    modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString)))
+                                }
                                 dismiss()
                             }
                         }
@@ -138,6 +167,7 @@ struct CreateView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { newWidthPt in
             screenWidthPt = newWidthPt
         }
+        .environment(\.canRotatePhoto, true)
     }
 }
 

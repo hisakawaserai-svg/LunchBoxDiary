@@ -10,11 +10,11 @@ import Testing
 @testable import LunchBoxDiary
 
 struct DateTests {
-    var testDate: Date {
+    func makeDate(year: Int = 2026, month: Int = 1, day: Int = 1) -> Date {
         var comp = DateComponents()
-        comp.year = 2026
-        comp.month = 1
-        comp.day = 1
+        comp.year = year
+        comp.month = month
+        comp.day = day
         
         if let date = Calendar.app.date(from: comp) {
             return date
@@ -29,7 +29,18 @@ struct DateTests {
         (.kanji, "2026年1月1日")
     ] as [(DateStyle, String)])
     func displayDateTests(style: DateStyle, expect: String) {
-        let date = testDate.displayDate(style)
+        let date = makeDate().displayDate(style)
         #expect(date == expect)
+    }
+    
+    // monthDayWeekday が、月日と曜日の文字列を返すか
+    @Test(arguments: [
+        (1, 1, "1月1日(木)"),
+        (1, 4, "1月4日(日)"),
+        (12, 2, "12月2日(水)")
+    ])
+    func monthDayWeekdayTests(month: Int, day: Int, expect: String) {
+        let date = makeDate(month: month, day: day)
+        #expect(date.monthDayWeekday == expect)
     }
 }
