@@ -14,6 +14,7 @@ struct LunchDay: Identifiable {
 }
 
 extension Array where Element == LunchBox {
+    // 日付とタイトルでソートした[LunchDay]を作成
     func getLunchDays() -> [LunchDay] {
         Dictionary(grouping: self) { $0.date.startOfDay }
             .map { day, lunches in
