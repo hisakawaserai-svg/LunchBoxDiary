@@ -12,16 +12,29 @@ struct DetailView: View {
     @Environment(\.dismiss) private var dismiss
     
     let lunchBoxes: [LunchBox]
+    private let days: [LunchDay]
+    private let dayIndexByID: [UUID: Int]
     @State private var currentID: UUID?
     
     init(lunches: [LunchBox], startID: UUID) {
-        self.lunchBoxes = lunches
+        self.days = lunches.getLunchDays()
+        self.lunchBoxes = days.flatMap(\.lunches)
+        self.dayIndexByID = Dictionary(
+            uniqueKeysWithValues: days.enumerated().flatMap { index, day in
+                day.lunches.map { ($0.id, index) }
+            }
+        )
         _currentID = State(initialValue: startID)
     }
     
     @State private var editingLunch: LunchBox?
     private var currentLunch: LunchBox? {
         lunchBoxes.first { $0.id == currentID }
+    }
+    
+    private var currentIndex: Int {
+        guard let currentID else { return 0 }
+        return dayIndexByID[currentID] ?? 0
     }
     
     var body: some View {
@@ -38,6 +51,11 @@ struct DetailView: View {
                 }
                 .scrollTargetBehavior(.paging)
                 .scrollPosition(id: $currentID)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                DayStripView(days: days, currentIndex: currentIndex, dayIndexByID: dayIndexByID, currentID: $currentID)
+                    .padding(.vertical, 8)
+                    .background(.bar)
             }
             .navigationTitle(currentLunch?.date.monthDayWeekday ?? "")
             .navigationBarTitleDisplayMode(.inline)

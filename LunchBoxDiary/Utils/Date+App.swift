@@ -33,6 +33,19 @@ extension Date {
 
         return formatter.string(from: self)
     }
+    
+    /// 日付の日を返す。例: 2
+    var dateDay: String {
+        let dayNumber = Calendar.app.component(.day, from: self.startOfDay)
+        return String(dayNumber)
+    }
+    
+    /// 日付の月/日を返す。例: 12/4
+    var dateMonthDay: String {
+        let monthNumber = Calendar.app.component(.month, from: self.startOfDay)
+        let dayNumber = Calendar.app.component(.day, from: self.startOfDay)
+        return "\(monthNumber)/\(dayNumber)"
+    }
 }
 
 enum DateStyle { case dot, slash, kanji }
