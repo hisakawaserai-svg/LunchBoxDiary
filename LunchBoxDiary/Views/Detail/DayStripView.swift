@@ -33,6 +33,8 @@ struct DayStripView: View {
                                         }
                                         .buttonStyle(.plain)
                                         .transition(.identity)
+                                        .accessibilityLabel("\(day.day.dateMonthDay)、\(lunch.title ?? defaultTitle)")
+                                        .accessibilityAddTraits(currentID == lunch.id ? .isSelected : [])
                                     }
                                 }
                                 
