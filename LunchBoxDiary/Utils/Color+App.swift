@@ -30,22 +30,20 @@ extension Color {
             }.joined()
     }
     
-    // 相対輝度を使い、テキストカラーを背景色と被らず、見やすい色(白 or 黒)にする
-    var textColor: Color {
+    /// 明るい色かどうかを相対輝度で計算
+    var isLight: Bool {
         let resolved = self.resolve(in: EnvironmentValues())
-        let array = [resolved.red, resolved.green, resolved.blue]
-        
-        let c_linear = array.map { c in
+        let linear = [resolved.red, resolved.green, resolved.blue].map { c in
             c <= 0.03928 ? c / 12.92 : pow(((c + 0.055) / 1.055), 2.4)
         }
         
-        let L = 0.2126 * c_linear[0] + 0.7152 * c_linear[1] + 0.0722 * c_linear[2]
-        
-        if L > 0.35 {
-            return Color(hex: "#3A2E2E") ?? .black
-        } else {
-            return Color(hex: "#FFFFFF") ?? .white
-        }
+        let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        return luminance > 0.35
+    }
+    
+    /// 相対輝度を使い、テキストカラーを背景色と被らず、見やすい色(白 or 黒)にする
+    var textColor: Color {
+        isLight ? Color(hex: "#3A2E2E") ?? .black : .white
     }
     
     /// otherカラーをratio割合分混ぜる
