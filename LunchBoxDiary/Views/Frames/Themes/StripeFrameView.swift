@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct StripeFrameView: View {
+    @AppStorage("decorationOpacity") private var decorationOpacity: Double = 0.7
+    
     let color: Color
     @Binding var image: UIImage?
     let title: String?
@@ -28,6 +30,17 @@ struct StripeFrameView: View {
                 .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
                 .offset(y: 174)
                 .allowsHitTesting(false)
+            
+            ZStack(alignment: .topLeading) {
+                StripeBand(color: color)
+                StripeBand(color: color)
+                    .offset(y: frameHeight - 18)
+            }
+            .frame(width: frameWidth, height: frameHeight, alignment: .topLeading)
+            .compositingGroup()
+            .opacity(decorationOpacity)
+            .clipShape(.rect(cornerRadius: 24))
+            .allowsHitTesting(false)
             
             HStack(spacing: 3) {
                 Text(title ?? defaultTitle)
@@ -51,6 +64,29 @@ struct StripeFrameView: View {
     }
 }
 
+struct StripeBand: View {
+    let color: Color
+    
+    /// 相対輝度を使い、stripeBandで使うcolorに近い色にする
+    private var stripeSecondColor: Color {
+        color.isLight ? .white : Color(hex: "#3A2E2E") ?? .black
+    }
+    
+    var body: some View {
+        Canvas { ctx, size in
+            // 下地を塗る
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color))
+            
+            ctx.rotate(by: .degrees(45))
+            for x in stride(from: 0, to: size.width, by: 22) {
+                let rect = CGRect(x: x, y: -size.width, width: 11, height: size.width + size.height)
+                ctx.fill(Path(rect), with: .color(stripeSecondColor))
+            }
+        }
+        .frame(height: 18)
+    }
+}
+
 #Preview {
     @Previewable @State var img: UIImage? = {
         let format = UIGraphicsImageRendererFormat()
@@ -69,6 +105,6 @@ struct StripeFrameView: View {
     }()
     
     NavigationStack {
-        FrameView(theme: .stripe, color: .brown, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+        FrameView(theme: .stripe, color: .black, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
     }
 }
