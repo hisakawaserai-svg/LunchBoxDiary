@@ -13,25 +13,30 @@ struct StripeFrameView: View {
     let title: String?
     let date: Date
     
+    private var paper: Color { color.mix(with: .white, by: 0.5) }
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(color)
+                .fill(paper)
             PhotoView(image: $image)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(date.displayDate(.dot))
-                    .font(.custom("HiraMaruProN-W4", size: 12))
-                    .opacity(0.9)
-                    .foregroundColor(color.textColor)
+            HStack(spacing: 3) {
                 Text(title ?? defaultTitle)
-                    .font(.custom("HiraMaruProN-W4", size: 19))
-                    .foregroundColor(color.textColor)
+                    .font(.custom("HiraginoSans-W3", size: 17))
+                    .foregroundColor(paper.textColor)
                     .lineLimit(2)
-                    .frame(width: 240, alignment: .leading)
+                    .frame(width: 180, alignment: .leading)
                     .minimumScaleFactor(0.8)
+                Spacer(minLength: 8)
+                Text(date.displayDate(.dot))
+                    .font(.custom("SnellRoundhand", size: 15))
+                    .opacity(0.9)
+                    .foregroundColor(paper.textColor)
+                    .fixedSize()
             }
-            .padding(.top, 186)
-            .padding(.leading, 43)
+            .frame(width: 266, height: 60)
+            .padding(.top, 178)
+            .padding(.leading, 30)
         }
         .frame(width: frameWidth, height: frameHeight, alignment: .topLeading)
     }
@@ -55,6 +60,6 @@ struct StripeFrameView: View {
     }()
     
     NavigationStack {
-        FrameView(theme: .def, color: .pink, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+        FrameView(theme: .stripe, color: .brown, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
     }
 }
