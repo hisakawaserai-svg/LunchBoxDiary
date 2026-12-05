@@ -20,6 +20,15 @@ struct StripeFrameView: View {
             RoundedRectangle(cornerRadius: 24)
                 .fill(paper)
             PhotoView(image: $image)
+            
+            // 写真と紙の境目の白い線
+            Rectangle()
+                .fill(.white)
+                .frame(width: 326, height: 4)
+                .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                .offset(y: 174)
+                .allowsHitTesting(false)
+            
             HStack(spacing: 3) {
                 Text(title ?? defaultTitle)
                     .font(.custom("HiraginoSans-W3", size: 17))
