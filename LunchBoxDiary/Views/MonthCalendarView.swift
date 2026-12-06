@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct MonthCalendarView: View {
-    @Binding var months: [MonthGroup]
-    @Binding var selectedMonth: Date
-    let LunchesByDay: [Date: [LunchBox]]
+    @Binding var monthGroups: [MonthGroup]
+    @Binding var displayedMonth: Date
+    let lunchesByDay: [Date: [LunchBox]]
     
     let calendar = Calendar.app
     let columns = Array(repeatElement(GridItem(.flexible()), count: 7))
@@ -29,14 +29,14 @@ struct MonthCalendarView: View {
                     .frame(height: 1)
             }
 
-            TabView(selection: $selectedMonth){
-                ForEach(months) { month in
-                    let weeks = month.dates.chunked(into: 7)
+            TabView(selection: $displayedMonth){
+                ForEach(monthGroups) { monthGroup in
+                    let weeks = monthGroup.cells.chunked(into: 7)
                     VStack {
                         ForEach(weeks, id: \.self) { week in
                             HStack {
-                                ForEach(week, id: \.self) { day in
-                                    DayView(day: day, LunchesByDay: LunchesByDay)
+                                ForEach(week, id: \.self) { cell in
+                                    DayView(cell: cell, lunchesByDay: lunchesByDay)
                                 }
                             }
                             .overlay(alignment: .bottom) {
@@ -56,15 +56,15 @@ struct MonthCalendarView: View {
 // MARK: - カレンダーの日
 
 struct DayView: View {
-    @State var day: DateItem
+    @State var cell: DayCell
     @State var selectedLunch: LunchBox?
     
-    let LunchesByDay: [Date: [LunchBox]]
+    let lunchesByDay: [Date: [LunchBox]]
     let calendar = Calendar.current
     
     var firstLunch: LunchBox? {
-        guard let d = day.date else { return nil }
-        return LunchesByDay[d]?.first
+        guard let date = cell.date else { return nil }
+        return lunchesByDay[date]?.first
     }
     
     var body: some View {
@@ -72,10 +72,10 @@ struct DayView: View {
             Button {
                 selectedLunch = firstLunch
             } label: {
-                if let d = day.date {
-                    Text("\(calendar.component(.day, from: d))")
+                if let date = cell.date {
+                    Text("\(calendar.component(.day, from: date))")
                     
-                    if let lunches = LunchesByDay[d] {
+                    if let lunches = lunchesByDay[date] {
                         if let lunch = lunches.first {
                             Text(lunch.title ?? defaultTitle)
                             
@@ -95,7 +95,7 @@ struct DayView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .sheet(item: $selectedLunch) { lunch in
-            DetailView(lunches: LunchesByDay.values.flatMap { $0 }, startID: lunch.id)
+            DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
         }
     }
 }
