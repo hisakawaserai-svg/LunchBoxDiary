@@ -42,9 +42,9 @@ struct CalendarView: View {
                     }
                 }
             }
+            .padding()
             MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
         }
-        .padding()
     }
 }
 

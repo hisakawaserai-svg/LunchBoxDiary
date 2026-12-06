@@ -13,7 +13,7 @@ struct MonthCalendarView: View {
     let lunchesByDay: [Date: [LunchBox]]
     
     let calendar = Calendar.app
-    let columns = Array(repeatElement(GridItem(.flexible()), count: 7))
+    let columns = Array(repeatElement(GridItem(.flexible(), spacing: 0), count: 7))
     
     var body: some View {
         VStack {
@@ -31,21 +31,12 @@ struct MonthCalendarView: View {
 
             TabView(selection: $displayedMonth){
                 ForEach(monthGroups) { monthGroup in
-                    let weeks = monthGroup.cells.chunked(into: 7)
-                    VStack {
-                        ForEach(weeks, id: \.self) { week in
-                            HStack {
-                                ForEach(week, id: \.self) { cell in
-                                    DayView(cell: cell, lunchesByDay: lunchesByDay)
-                                }
-                            }
-                            .overlay(alignment: .bottom) {
-                                Rectangle()
-                                    .fill(.gray)
-                                    .frame(height: 1)
-                            }
+                    LazyVGrid(columns: columns) {
+                        ForEach(monthGroup.cells, id: \.self) { cell in
+                            DayCellView(cell: cell, lunchesByDay: lunchesByDay)
                         }
                     }
+                    .frame(maxHeight: .infinity, alignment: .top)
                 }
             }
             .tabViewStyle(.page)
@@ -55,7 +46,7 @@ struct MonthCalendarView: View {
 
 // MARK: - カレンダーの日
 
-struct DayView: View {
+struct DayCellView: View {
     @State var cell: DayCell
     @State var selectedLunch: LunchBox?
     
@@ -72,28 +63,23 @@ struct DayView: View {
             Button {
                 selectedLunch = firstLunch
             } label: {
-                if let date = cell.date {
-                    Text("\(calendar.component(.day, from: date))")
-                    
-                    if let lunches = lunchesByDay[date] {
-                        if let lunch = lunches.first {
-                            Text(lunch.title ?? defaultTitle)
-                            
-                            if let thumb = UIImage(data: lunches[0].thumbnail) {
-                                Image(uiImage: thumb)
-                                    .resizable()
-                                    .scaledToFit()
+                VStack(spacing: 0) {
+                    if let date = cell.date {
+                        let day = calendar.component(.day, from: date)
+                        if let lunches = lunchesByDay[date] {
+                            if let lunch = lunches.first {
+                                LunchMiniCard(lunch: lunch, label: day)
                             }
+                        } else { // その日に記録が一つもない場合、日付のみを表示
+                            Text("\(day)")
                         }
-                    }
-                    
-                } else { Text("") }
-                Group {
-                    
+                    } else { Text("") }
                 }
             }
+            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .frame(height: 76, alignment: .top)
         .sheet(item: $selectedLunch) { lunch in
             DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
         }
