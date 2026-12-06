@@ -60,7 +60,7 @@ struct DayView: View {
     @State var selectedLunch: LunchBox?
     
     let lunchesByDay: [Date: [LunchBox]]
-    let calendar = Calendar.current
+    let calendar = Calendar.app
     
     var firstLunch: LunchBox? {
         guard let date = cell.date else { return nil }

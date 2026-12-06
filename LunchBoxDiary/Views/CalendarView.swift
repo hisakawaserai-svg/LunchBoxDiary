@@ -15,10 +15,10 @@ struct CalendarView: View {
         Dictionary(grouping: allLunches) { calendar.startOfDay(for: $0.date)}
     }
     
-    @State private var monthGroups: [MonthGroup] = getMonthGroups(Date(), nil)
-    @State private var displayedMonth: Date = startOfMonth(Date())
+    @State private var monthGroups: [MonthGroup] = MonthGroup.makeGroups(Date(), nil)
+    @State private var displayedMonth: Date = Calendar.app.startOfMonth(for: Date())
     
-    let calendar = Calendar.current
+    let calendar = Calendar.app
     
     var body: some View {
         VStack {
@@ -29,14 +29,14 @@ struct CalendarView: View {
                 Spacer()
                 Group {
                     Button {
-                        displayedMonth = monthByAdding(displayedMonth, -1)
-                        monthGroups = getMonthGroups(displayedMonth, monthGroups)
+                        displayedMonth = calendar.monthByAdding(displayedMonth, -1)
+                        monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
                         Image(systemName: "arrowtriangle.backward")
                     }
                     Button {
-                        displayedMonth = monthByAdding(displayedMonth, 1)
-                        monthGroups = getMonthGroups(displayedMonth, monthGroups)
+                        displayedMonth = calendar.monthByAdding(displayedMonth, 1)
+                        monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
                         Image(systemName: "arrowtriangle.forward")
                     }
