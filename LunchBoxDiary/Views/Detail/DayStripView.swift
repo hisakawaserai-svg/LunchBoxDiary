@@ -27,7 +27,7 @@ struct DayStripView: View {
                                 HStack(spacing: 3) {
                                     ForEach(distance == 0 ? day.lunches : Array(day.lunches.prefix(1))) { lunch in
                                         Button {
-                                            currentID = lunch.id
+                                            withAnimation { currentID = lunch.id }
                                         } label: {
                                             StackedMiniCard(lunch: lunch, count: distance == 0 ? 1 : day.lunches.count, currentID: currentID, distance: distance, bell: bell)
                                         }
