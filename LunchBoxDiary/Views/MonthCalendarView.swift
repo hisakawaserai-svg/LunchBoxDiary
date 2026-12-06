@@ -69,6 +69,7 @@ struct DayCellView: View {
                         if let lunches = lunchesByDay[date] {
                             if let lunch = lunches.first {
                                 LunchMiniCard(lunch: lunch, label: day)
+                                    .countLabel(lunches.count)
                             }
                         } else { // その日に記録が一つもない場合、日付のみを表示
                             Text("\(day)")
