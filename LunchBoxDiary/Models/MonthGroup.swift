@@ -73,8 +73,8 @@ struct MonthGroup: Identifiable {
         cells.append(contentsOf: trailingBlanks)
 
         // 5行目で終わっていた場合、42個で統一したいため6行目を全てnilで埋める
-        if cells.count <= 35 {
-            let extraRowBlanks = Array<DayCell>(repeating: DayCell(date: nil), count: 7)
+        for _ in cells.count..<42 {
+            let extraRowBlanks = Array<DayCell>(repeating: DayCell(date: nil), count: 1)
             cells.append(contentsOf: extraRowBlanks)
         }
 
