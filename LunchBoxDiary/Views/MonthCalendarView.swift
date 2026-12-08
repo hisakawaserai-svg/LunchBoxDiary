@@ -25,8 +25,8 @@ struct MonthCalendarView: View {
             .padding(.bottom)
             .overlay(alignment: .bottom) {
                 Rectangle()
-                    .fill(.black)
-                    .frame(height: 1)
+                    .fill(.separator)
+                    .frame(height: 0.5)
             }
 
             TabView(selection: $displayedMonth){
