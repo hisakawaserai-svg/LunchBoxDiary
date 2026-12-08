@@ -17,6 +17,7 @@ struct MiniCardView: View {
             if let label {
                 Text("\(label)")
                     .foregroundStyle(color.textColor)
+                    .padding(.top, 3)
             }
             Group {
                 if let image {
@@ -31,7 +32,7 @@ struct MiniCardView: View {
             .clipShape(.rect(cornerRadius: 6))
             .padding(.bottom, label == nil ? 11 : 0)
         }
-        .frame(width: 52, height: 68, alignment: label == nil ? .center : .top)
+        .frame(width: 52, height: 72, alignment: label == nil ? .center : .top)
         .background(color, in: .rect(cornerRadius: 10))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
