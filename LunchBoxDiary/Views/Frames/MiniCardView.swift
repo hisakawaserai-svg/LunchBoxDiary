@@ -33,6 +33,12 @@ struct MiniCardView: View {
         }
         .frame(width: 52, height: 68, alignment: label == nil ? .center : .top)
         .background(color, in: .rect(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(.black.opacity(0.1), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+        .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
     }
 }
 

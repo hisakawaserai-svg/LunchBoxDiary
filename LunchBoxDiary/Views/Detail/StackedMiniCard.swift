@@ -32,7 +32,6 @@ struct StackedMiniCard: View {
                     RoundedRectangle(cornerRadius: 10)
                         .strokeBorder(currentID == lunch.id ? Color.primary : Color.clear, lineWidth: 1.5).padding(-3.5)
                 }
-                .shadow(color: Color.black.opacity(0.1), radius: 2, y: 1)
         }
         .padding(.top, CGFloat(layers) * 3)
         .padding(.trailing, CGFloat(layers) * 3)
