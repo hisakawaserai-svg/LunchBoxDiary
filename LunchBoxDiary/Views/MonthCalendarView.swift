@@ -58,6 +58,11 @@ struct DayCellView: View {
         return lunchesByDay[date]?.first
     }
     
+    var isToday: Bool {
+        guard let date = cell.date else { return false }
+        return calendar.isDateInToday(date)
+    }
+    
     var body: some View {
         VStack(spacing: 4) {
             Button {
@@ -70,9 +75,20 @@ struct DayCellView: View {
                             if let lunch = lunches.first {
                                 LunchMiniCard(lunch: lunch, label: day)
                                     .countLabel(lunches.count)
+                                    .overlay {
+                                        if isToday {
+                                            RoundedRectangle(cornerRadius: 14)
+                                                .strokeBorder(Color.accentColor, lineWidth: 2)
+                                                .padding(-4)
+                                        }
+                                    }
                             }
                         } else { // その日に記録が一つもない場合、日付のみを表示
                             Text("\(day)")
+                                .font(.system(size: 15))
+                                .foregroundStyle(isToday ? .white : .primary)
+                                .frame(width: 30, height: 30)
+                                .background(isToday ? Color.accentColor : .clear, in: .circle)
                         }
                     } else { Text("") }
                 }
@@ -80,7 +96,7 @@ struct DayCellView: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 76, alignment: .top)
+        .frame(height: 84, alignment: .top)
         .sheet(item: $selectedLunch) { lunch in
             DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
         }
