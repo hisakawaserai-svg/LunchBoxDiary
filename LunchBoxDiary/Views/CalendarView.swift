@@ -22,10 +22,16 @@ struct CalendarView: View {
     
     var body: some View {
         VStack {
-            HStack {
+            HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
                 let month = calendar.component(.month, from: displayedMonth)
-                Text("\(String(year))-\(String(month))")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(year)年")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text("\(month)月")
+                        .font(.largeTitle.bold())
+                }
                 Spacer()
                 Group {
                     Button {
