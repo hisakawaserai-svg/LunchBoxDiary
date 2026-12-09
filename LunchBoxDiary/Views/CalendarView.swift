@@ -38,13 +38,17 @@ struct CalendarView: View {
                         displayedMonth = calendar.monthByAdding(displayedMonth, -1)
                         monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
-                        Image(systemName: "arrowtriangle.backward")
+                        Image(systemName: "chevron.backward")
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
                     }
                     Button {
                         displayedMonth = calendar.monthByAdding(displayedMonth, 1)
                         monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
-                        Image(systemName: "arrowtriangle.forward")
+                        Image(systemName: "chevron.forward")
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
                     }
                 }
             }
