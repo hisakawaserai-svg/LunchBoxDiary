@@ -20,8 +20,23 @@ struct CalendarView: View {
     
     let calendar = Calendar.app
     
+    @State private var showSetting: Bool = false
+    
     var body: some View {
         VStack {
+            HStack {
+                Button { showSetting = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.title)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel("設定")
+                .sheet(isPresented: $showSetting) {
+                    // 仮。中身は設定ブランチで作成
+                    Text("設定")
+                }
+            }
             HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
                 let month = calendar.component(.month, from: displayedMonth)
