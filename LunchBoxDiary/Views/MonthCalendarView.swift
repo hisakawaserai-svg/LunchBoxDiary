@@ -15,11 +15,21 @@ struct MonthCalendarView: View {
     let calendar = Calendar.app
     let columns = Array(repeatElement(GridItem(.flexible(), spacing: 0), count: 7))
     
+    /// 曜日の番号(0: 日曜 〜 6: 土曜)に合う文字色を返す
+    private func weekdayColor(_ index: Int) -> Color {
+        switch index {
+        case 0: .red       // 日曜
+        case 6: .blue      // 土曜
+        default: .secondary
+        }
+    }
+    
     var body: some View {
         VStack {
             LazyVGrid(columns: columns) {
-                ForEach(calendar.shortWeekdaySymbols, id: \.self) { symbol in
+                ForEach(Array(calendar.shortWeekdaySymbols.enumerated()), id: \.offset) { index, symbol in
                     Text("\(symbol)")
+                        .foregroundStyle(weekdayColor(index))
                 }
             }
             .padding(.bottom)
