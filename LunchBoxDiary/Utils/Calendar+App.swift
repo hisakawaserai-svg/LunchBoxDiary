@@ -45,7 +45,6 @@ extension Calendar {
         let monthStart = startOfMonth(for: date)
 
         if let movedMonth = self.date(byAdding: .month, value: offset, to: monthStart) {
-            print(movedMonth)
             return movedMonth
         }
         return monthStart
