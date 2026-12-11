@@ -9,10 +9,16 @@ import SwiftUI
 
 struct LunchMiniCard: View {
     let lunch: LunchBox
+    let label: Int?
     @State private var uiImage: UIImage?
     
+    init(lunch: LunchBox, label: Int? = nil) {
+        self.lunch = lunch
+        self.label = label
+    }
+    
     var body: some View {
-        MiniCardView(color: Color(hex: lunch.frame.color) ?? .pink, image: uiImage)
+        MiniCardView(color: Color(hex: lunch.frame.color) ?? .pink, image: uiImage, label: label)
             .task(id: lunch.thumbnail) { uiImage = UIImage(data: lunch.thumbnail) }
     }
 }

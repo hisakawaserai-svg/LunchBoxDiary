@@ -16,8 +16,8 @@ struct MiniCardView: View {
         VStack(spacing: 0) {
             if let label {
                 Text("\(label)")
-                    .font(.caption2)
                     .foregroundStyle(color.textColor)
+                    .padding(.top, 3)
             }
             Group {
                 if let image {
@@ -30,9 +30,16 @@ struct MiniCardView: View {
             }
             .frame(width: 44, height: 42)
             .clipShape(.rect(cornerRadius: 6))
+            .padding(.bottom, label == nil ? 11 : 0)
         }
-        .frame(width: 52, height: 68)
+        .frame(width: 52, height: 72, alignment: label == nil ? .center : .top)
         .background(color, in: .rect(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(.black.opacity(0.1), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+        .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
     }
 }
 
@@ -53,5 +60,6 @@ struct MiniCardView: View {
         return uiImage
     }()
     
-    MiniCardView(color: .pink, image: img, label: 12)
+    MiniCardView(color: .white, image: img, label: 12)
+    MiniCardView(color: .black, image: img)
 }
