@@ -87,7 +87,6 @@ struct CalendarView: View {
                 Group {
                     Button {
                         displayedMonth = calendar.monthByAdding(displayedMonth, -1)
-                        monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
                         Image(systemName: "chevron.backward")
                             .frame(width: 44, height: 44)
@@ -95,7 +94,6 @@ struct CalendarView: View {
                     }
                     Button {
                         displayedMonth = calendar.monthByAdding(displayedMonth, 1)
-                        monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
                     } label: {
                         Image(systemName: "chevron.forward")
                             .frame(width: 44, height: 44)
@@ -108,9 +106,8 @@ struct CalendarView: View {
         }
     }
 }
-/*
+
 #Preview {
     CalendarView()
         .modelContainer(for: [LunchBox.self, Event.self, Who.self], inMemory: true)
 }
-*/
