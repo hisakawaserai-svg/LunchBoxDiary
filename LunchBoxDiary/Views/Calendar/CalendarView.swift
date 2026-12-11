@@ -21,10 +21,20 @@ struct CalendarView: View {
     @State private var displayedMonth: Date = Calendar.app.startOfMonth(for: Date())
     @State private var showSetting: Bool = false
     @State private var displayMode: DisplayMode = .calendar
+    @State private var showFilter: Bool = false
+    @State private var selectedWhoID: UUID? = nil
+    @State private var selectedEventIDs: Set<UUID> = []
     
     let calendar = Calendar.app
-    var lunchesByDay: [Date: [LunchBox]] {
-        Dictionary(grouping: allLunches) { calendar.startOfDay(for: $0.date)}
+    private var filteredLunches: [LunchBox] {
+        allLunches.filter { lunch in
+            let matchesWho = selectedWhoID == nil || lunch.who?.id == selectedWhoID
+            let matchesEvents = selectedEventIDs.isEmpty || (lunch.events ?? []).contains { selectedEventIDs.contains($0.id) }
+            return matchesWho && matchesEvents
+        }
+    }
+    private var lunchesByDay: [Date: [LunchBox]] {
+        Dictionary(grouping: filteredLunches) { calendar.startOfDay(for: $0.date) }
     }
     
     var body: some View {
@@ -50,7 +60,19 @@ struct CalendarView: View {
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 220)   // 幅固定だと文字サイズ拡大で切れるため、上限だけ指定
                 Spacer()
+                Button { showFilter = true } label: {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                        .font(.title)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel("絞り込み")
+                .fullScreenCover(isPresented: $showFilter) {
+                    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs)
+                }
             }
+            .padding()
+            
             HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
                 let month = calendar.component(.month, from: displayedMonth)
@@ -86,8 +108,9 @@ struct CalendarView: View {
         }
     }
 }
-
+/*
 #Preview {
     CalendarView()
         .modelContainer(for: [LunchBox.self, Event.self, Who.self], inMemory: true)
 }
+*/
