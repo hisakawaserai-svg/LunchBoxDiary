@@ -17,8 +17,7 @@ struct MonthGroup: Identifiable {
         let monthStart = calendar.startOfMonth(for: date)
         var groups: [MonthGroup] = currentGroups ?? []
 
-        if let currentGroups {
-            let currentIndex = currentGroups.firstIndex(where: { $0.id == monthStart }) ?? 0
+        if let currentGroups, let currentIndex = currentGroups.firstIndex(where: { $0.id == monthStart }) {
             // 0だった場合先月に移動した
             if currentIndex < 1 {
                 if let prev = calendar.date(byAdding: .month, value: -1, to: monthStart){
@@ -34,7 +33,8 @@ struct MonthGroup: Identifiable {
         
             return groups
         }
-
+        
+        groups = [] // 古い３ヶ月を捨てる
         for i in -1..<2 {
             if let targetMonth = calendar.date(byAdding: .month, value: i, to: monthStart) {
                 groups.append(make(targetMonth))

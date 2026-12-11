@@ -24,6 +24,7 @@ struct CalendarView: View {
     @State private var showFilter: Bool = false
     @State private var selectedWhoID: UUID? = nil
     @State private var selectedEventIDs: Set<UUID> = []
+    @State private var showDatePicker: Bool = false
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
@@ -71,7 +72,7 @@ struct CalendarView: View {
                     FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs)
                 }
             }
-            .padding()
+            .padding(.horizontal, 8)
             
             HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
@@ -80,9 +81,21 @@ struct CalendarView: View {
                     Text("\(year)年")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Text("\(month)月")
-                        .font(.largeTitle.bold())
+                    Button { showDatePicker = true } label: {
+                        HStack(spacing: 5) {
+                            Text("\(month)月")
+                                .font(.largeTitle.bold())
+                            Image(systemName: "chevron.down")
+                                .foregroundStyle(.blue)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $showDatePicker) {
+                        DatePickerView(displayedMonth: $displayedMonth)
+                            .presentationDetents([.height(300)])
+                    }
                 }
+
                 Spacer()
                 Group {
                     Button {
