@@ -64,19 +64,11 @@ struct MonthGroup: Identifiable {
 
         // 曜日を合わせるため、前からnilを追加(日曜日から始まる)
         let firstWeekday = calendar.component(.weekday, from: monthStart)
-        let leadingBlanks = Array<DayCell>(repeating: DayCell(date: nil), count: (firstWeekday - 1))
+        let leadingBlanks = (0..<firstWeekday - 1).map { _ in DayCell(date: nil) }
         cells.insert(contentsOf: leadingBlanks, at: 0)
 
-        // 全て含め42個の6行構成にするため後ろにnilを追加 / 5行目 or 6行目
-        let lastWeekday = calendar.component(.weekday, from: lastDay)
-        let trailingBlanks = Array<DayCell>(repeating: DayCell(date: nil), count: (7 - lastWeekday))
-        cells.append(contentsOf: trailingBlanks)
-
-        // 5行目で終わっていた場合、42個で統一したいため6行目を全てnilで埋める
-        for _ in cells.count..<42 {
-            let extraRowBlanks = Array<DayCell>(repeating: DayCell(date: nil), count: 1)
-            cells.append(contentsOf: extraRowBlanks)
-        }
+        // 42マス（6行）になるまで空白で埋める
+        cells += (cells.count..<42).map { _ in DayCell(date: nil) }
 
         let result: MonthGroup = MonthGroup(
             id: monthStart,
