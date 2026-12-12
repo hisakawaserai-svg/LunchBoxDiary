@@ -77,8 +77,12 @@ struct FilterView: View {
                         }
                     }
                 }
-                .searchable(text: $searchName, prompt: "名前で探す")
             }
+            .searchable(
+                text: $searchName,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "タイトルを検索"
+            )
             .navigationTitle("絞り込み")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,4 +99,10 @@ struct FilterView: View {
             }
         }
     }
+}
+
+#Preview {
+    @Previewable @State var selectedWhoID: UUID? = nil
+    @Previewable @State var selectedEventIDs: Set<UUID> = []
+    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs)
 }
