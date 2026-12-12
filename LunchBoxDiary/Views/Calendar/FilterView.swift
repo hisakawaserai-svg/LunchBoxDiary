@@ -31,26 +31,19 @@ struct FilterView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 List {
-                    Section("誰に") {
-                        ForEach(filteredWhos) { who in
-                            Button {
-                                if selectedWhoID == who.id {
+                    Section("誰に(1人だけ・横にスクロール)") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                Chip(title: "指定なし", isOn: selectedWhoID == nil) {
                                     selectedWhoID = nil
-                                } else {
-                                    selectedWhoID = who.id
                                 }
-                            } label: {
-                                HStack(spacing: 0) {
-                                    Text(who.name)
-                                    Spacer()
-                                    if selectedWhoID == who.id {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.blue)
+                                ForEach(filteredWhos) { who in
+                                    let isOn = selectedWhoID == who.id
+                                    Chip(title: who.name, isOn: isOn) {
+                                        selectedWhoID = isOn ? nil : who.id
                                     }
                                 }
-                                .contentShape(.rect)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     Section("イベント") {
@@ -98,6 +91,31 @@ struct FilterView: View {
                 }
             }
         }
+    }
+}
+
+/// 絞り込み用の選択チップ。
+private struct Chip: View {
+    let title: String
+    let isOn: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if isOn { Image(systemName: "checkmark") }
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .background(isOn ? Color.accentColor.opacity(0.12) : Color.clear, in: Capsule())
+            .overlay(Capsule().stroke(isOn ? Color.accentColor : Color(.separator), lineWidth: 1))
+            .foregroundStyle(isOn ? Color.accentColor : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
