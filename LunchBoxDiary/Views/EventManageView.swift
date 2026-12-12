@@ -65,11 +65,7 @@ struct EventManageView: View {
                 ForEach(filteredEvents) { event in
                     let selected = selection?.wrappedValue.contains(event.id) ?? false
                     Button {
-                        if selected {
-                            selection?.wrappedValue.remove(event.id)
-                        } else {
-                            selection?.wrappedValue.insert(event.id)
-                        }
+                        selection?.wrappedValue.toggle(event.id)
                     } label: {
                         HStack {
                             Text(event.name)

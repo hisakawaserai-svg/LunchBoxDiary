@@ -50,11 +50,7 @@ struct FilterView: View {
                         ForEach(filteredEvents) { event in
                             let isSelectEvent = selectedEventIDs.contains(event.id)
                             Button {
-                                if isSelectEvent {
-                                    selectedEventIDs.remove(event.id)
-                                } else {
-                                    selectedEventIDs.insert(event.id)
-                                }
+                                selectedEventIDs.toggle(event.id)
                             } label: {
                                 HStack(spacing: 0) {
                                     Text(event.name)
