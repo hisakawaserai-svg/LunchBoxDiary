@@ -71,8 +71,10 @@ struct CalendarView: View {
                         .contentShape(.rect)
                 }
                 .accessibilityLabel("絞り込み")
-                .fullScreenCover(isPresented: $showFilter) {
+                .sheet(isPresented: $showFilter) {
                     FilterView(filter: $filter, lunches: allLunches)
+                        .presentationDetents([.medium, .large])
+                        .presentationDragIndicator(.visible)
                 }
             }
             .padding(.horizontal, 8)
@@ -154,6 +156,7 @@ struct CalendarView: View {
             .padding()
             MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
         }
+        .animation(.easeInOut(duration: 0.2), value: filter)
     }
 }
 

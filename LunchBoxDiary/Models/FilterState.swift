@@ -9,7 +9,7 @@ import Foundation
 
 /// 絞り込み画面で選んだ条件をまとめたもの。
 /// 何も選んでいない項目は「条件なし」として扱う。
-struct FilterState {
+struct FilterState: Equatable {
     var whoID: UUID?
     var eventIDs: Set<UUID> = []
     
