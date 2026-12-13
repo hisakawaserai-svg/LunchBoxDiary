@@ -16,6 +16,8 @@ struct CalendarView: View {
     
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \LunchBox.date) private var allLunches: [LunchBox]
+    @Query(sort: \Who.name) private var whos: [Who]
+    @Query(sort: \Event.name) private var events: [Event]
     
     @State private var monthGroups: [MonthGroup] = MonthGroup.makeGroups(Date(), nil)
     @State private var displayedMonth: Date = Calendar.app.startOfMonth(for: Date())
@@ -31,6 +33,12 @@ struct CalendarView: View {
     }
     private var lunchesByDay: [Date: [LunchBox]] {
         Dictionary(grouping: filteredLunches) { calendar.startOfDay(for: $0.date) }
+    }
+    private var selectedEventNames: String {
+        events
+            .filter { filter.eventIDs.contains($0.id) }
+            .map(\.name)
+            .joined(separator: "、")
     }
     
     var body: some View {
@@ -68,6 +76,40 @@ struct CalendarView: View {
                 }
             }
             .padding(.horizontal, 8)
+            
+            // 絞り込みラベル
+            if filter.isActive {
+                HStack(spacing: 4) {
+                    Button { showFilter = true } label: {
+                        HStack(spacing: 12) {
+                            if let who = whos.first(where: { $0.id == filter.whoID }) {
+                                Label(who.name, systemImage: "person")
+                                    .lineLimit(1)
+                                    .layoutPriority(1)
+                            }
+                            if !filter.eventIDs.isEmpty {
+                                Label(selectedEventNames, systemImage: "flag")
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Text("\(filteredLunches.count)件")
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        .font(.subheadline)
+                        .padding(.leading, 12)
+                    }
+                    .buttonStyle(.plain)
+                    Button { filter = FilterState() } label: {
+                        Image(systemName: "xmark")
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("絞り込みを解除")
+                }
+                .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, 8)
+            }
             
             HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
