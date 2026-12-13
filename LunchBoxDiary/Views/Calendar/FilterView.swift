@@ -56,7 +56,7 @@ struct FilterView: View {
                             }
                         }
                     }
-                    Section("イベント(いくつでも)") {
+                    Section("イベント(複数選択)") {
                         let count = eventCounts
                         ForEach(filteredEvents) { event in
                             let isOn = filter.eventIDs.contains(event.id)
