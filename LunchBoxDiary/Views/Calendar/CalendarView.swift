@@ -69,7 +69,7 @@ struct CalendarView: View {
                 }
                 .accessibilityLabel("絞り込み")
                 .fullScreenCover(isPresented: $showFilter) {
-                    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs)
+                    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs, lunches: allLunches)
                 }
             }
             .padding(.horizontal, 8)
