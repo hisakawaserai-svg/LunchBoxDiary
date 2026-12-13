@@ -16,10 +16,11 @@ struct FilterState {
     var isActive: Bool { whoID != nil || !eventIDs.isEmpty }
     var count: Int { (whoID == nil ? 0 : 1) + eventIDs.count }
     
-    /// 人とイベントの両方の条件に合うか(イベントは、どれか1つ含めばよい)
+    /// 人とイベントの両方の条件に合うか
     func matches(_ lunch: LunchBox) -> Bool {
         let matchesWho = whoID == nil || lunch.who?.id == whoID
-        let matchesEvents = eventIDs.isEmpty || (lunch.events ?? []).contains { eventIDs.contains($0.id) }
+        let lunchEventIDs = Set((lunch.events ?? []).map(\.id))
+        let matchesEvents = eventIDs.isEmpty || eventIDs.isSubset(of: lunchEventIDs)
         return matchesWho && matchesEvents
     }
 }
