@@ -9,8 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct FilterView: View {
-    @Binding var selectedWhoID: UUID?
-    @Binding var selectedEventIDs: Set<UUID>
+    @Binding var filter: FilterState
+    let lunches: [LunchBox]
     
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Who.name) private var whos: [Who]
@@ -26,68 +26,77 @@ struct FilterView: View {
         guard let keyword = normalizedString(searchName) else { return events }
         return events.filter { $0.name.localizedStandardContains(keyword) }
     }
+    // イベントを含む記録の件数
+    private var eventCounts: [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for lunch in lunches {
+            for event in lunch.events ?? [] {
+                counts[event.id, default: 0] += 1
+            }
+        }
+        return counts
+    }
     
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 List {
-                    Section("誰に") {
-                        ForEach(filteredWhos) { who in
-                            Button {
-                                if selectedWhoID == who.id {
-                                    selectedWhoID = nil
-                                } else {
-                                    selectedWhoID = who.id
+                    Section("誰に(1人だけ・横にスクロール)") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                Chip(title: "指定なし", isOn: filter.whoID == nil) {
+                                    filter.whoID = nil
                                 }
-                            } label: {
-                                HStack(spacing: 0) {
-                                    Text(who.name)
-                                    Spacer()
-                                    if selectedWhoID == who.id {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.blue)
+                                ForEach(filteredWhos) { who in
+                                    let isOn = filter.whoID == who.id
+                                    Chip(title: who.name, isOn: isOn) {
+                                        filter.whoID = isOn ? nil : who.id
                                     }
                                 }
-                                .contentShape(.rect)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
-                    Section("イベント") {
+                    Section("イベント(複数選択)") {
+                        let count = eventCounts
                         ForEach(filteredEvents) { event in
-                            let isSelectEvent = selectedEventIDs.contains(event.id)
+                            let isOn = filter.eventIDs.contains(event.id)
                             Button {
-                                if isSelectEvent {
-                                    selectedEventIDs.remove(event.id)
-                                } else {
-                                    selectedEventIDs.insert(event.id)
-                                }
+                                filter.eventIDs.toggle(event.id)
                             } label: {
-                                HStack(spacing: 0) {
+                                HStack(spacing: 12) {
                                     Text(event.name)
+                                        .lineLimit(1)
                                     Spacer()
-                                    if isSelectEvent {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.blue)
-                                    }
+                                    Text("\(count[event.id] ?? 0)")
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                    Image(systemName: "checkmark")
+                                        .opacity(isOn ? 1 : 0)
+                                        .foregroundStyle(.blue)
+                                        .frame(width: 18)
+                                        .accessibilityHidden(true)
                                 }
                                 .contentShape(.rect)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
                         }
                     }
                 }
-                .searchable(text: $searchName, prompt: "名前で探す")
             }
+            .searchable(
+                text: $searchName,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "名前で探す"
+            )
             .navigationTitle("絞り込み")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("リセット") {
-                        selectedWhoID = nil
-                        selectedEventIDs = []
+                        filter = FilterState()
                     }
-                    .disabled(selectedWhoID == nil && selectedEventIDs.isEmpty)
+                    .disabled(!filter.isActive)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: { Text("完了") }
@@ -95,4 +104,35 @@ struct FilterView: View {
             }
         }
     }
+}
+
+/// 絞り込み用の選択チップ。
+private struct Chip: View {
+    let title: String
+    let isOn: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if isOn { Image(systemName: "checkmark") }
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .background(isOn ? Color.accentColor.opacity(0.12) : Color.clear, in: Capsule())
+            .overlay(Capsule().stroke(isOn ? Color.accentColor : Color(.separator), lineWidth: 1))
+            .foregroundStyle(isOn ? Color.accentColor : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+#Preview {
+    @Previewable @State var filter = FilterState()
+    @Previewable @State var lunches: [LunchBox] = []
+    FilterView(filter: $filter, lunches: lunches)
 }

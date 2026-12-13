@@ -41,12 +41,15 @@ struct MonthCalendarView: View {
 
             TabView(selection: $displayedMonth){
                 ForEach(monthGroups) { monthGroup in
-                    LazyVGrid(columns: columns) {
-                        ForEach(monthGroup.cells, id: \.self) { cell in
-                            DayCellView(cell: cell, lunchesByDay: lunchesByDay)
+                    ScrollView {
+                        LazyVGrid(columns: columns) {
+                            ForEach(monthGroup.cells, id: \.self) { cell in
+                                DayCellView(cell: cell, lunchesByDay: lunchesByDay)
+                            }
                         }
+                        .frame(maxHeight: .infinity, alignment: .top)
                     }
-                    .frame(maxHeight: .infinity, alignment: .top)
+                    .scrollBounceBehavior(.basedOnSize)
                 }
             }
             .tabViewStyle(.page)

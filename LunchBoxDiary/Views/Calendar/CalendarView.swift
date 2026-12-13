@@ -16,26 +16,32 @@ struct CalendarView: View {
     
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \LunchBox.date) private var allLunches: [LunchBox]
+    @Query(sort: \Who.name) private var whos: [Who]
+    @Query(sort: \Event.name) private var events: [Event]
     
     @State private var monthGroups: [MonthGroup] = MonthGroup.makeGroups(Date(), nil)
     @State private var displayedMonth: Date = Calendar.app.startOfMonth(for: Date())
     @State private var showSetting: Bool = false
     @State private var displayMode: DisplayMode = .calendar
     @State private var showFilter: Bool = false
-    @State private var selectedWhoID: UUID? = nil
-    @State private var selectedEventIDs: Set<UUID> = []
+    @State private var filter: FilterState = FilterState()
     @State private var showDatePicker: Bool = false
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
-        allLunches.filter { lunch in
-            let matchesWho = selectedWhoID == nil || lunch.who?.id == selectedWhoID
-            let matchesEvents = selectedEventIDs.isEmpty || (lunch.events ?? []).contains { selectedEventIDs.contains($0.id) }
-            return matchesWho && matchesEvents
-        }
+        allLunches.filter(filter.matches)
     }
     private var lunchesByDay: [Date: [LunchBox]] {
         Dictionary(grouping: filteredLunches) { calendar.startOfDay(for: $0.date) }
+    }
+    private var selectedEventNames: String {
+        events
+            .filter { filter.eventIDs.contains($0.id) }
+            .map(\.name)
+            .joined(separator: "、")
+    }
+    private func clearFilter() {
+        filter.removeMissingFilter(whoIDs: Set(whos.map(\.id)), eventIDs: Set(events.map(\.id)))
     }
     
     var body: some View {
@@ -62,17 +68,54 @@ struct CalendarView: View {
                 .frame(maxWidth: 220)   // 幅固定だと文字サイズ拡大で切れるため、上限だけ指定
                 Spacer()
                 Button { showFilter = true } label: {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Image(systemName: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                         .font(.title)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
                 .accessibilityLabel("絞り込み")
-                .fullScreenCover(isPresented: $showFilter) {
-                    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs)
+                .sheet(isPresented: $showFilter) {
+                    FilterView(filter: $filter, lunches: allLunches)
+                        .presentationDetents([.medium, .large])
+                        .presentationDragIndicator(.visible)
                 }
             }
             .padding(.horizontal, 8)
+            
+            // 絞り込みラベル
+            if filter.isActive {
+                HStack(spacing: 4) {
+                    Button { showFilter = true } label: {
+                        HStack(spacing: 12) {
+                            if let who = whos.first(where: { $0.id == filter.whoID }) {
+                                Label(who.name, systemImage: "person")
+                                    .lineLimit(1)
+                                    .layoutPriority(1)
+                            }
+                            if !filter.eventIDs.isEmpty {
+                                Label(selectedEventNames, systemImage: "flag")
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Text("\(filteredLunches.count)件")
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        .font(.subheadline)
+                        .padding(.leading, 12)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    Button { filter = FilterState() } label: {
+                        Image(systemName: "xmark")
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("絞り込みを解除")
+                }
+                .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, 8)
+            }
             
             HStack(alignment: .bottom) {
                 let year = calendar.component(.year, from: displayedMonth)
@@ -117,6 +160,9 @@ struct CalendarView: View {
             .padding()
             MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
         }
+        .onChange(of: whos) { clearFilter() }
+        .onChange(of: events) { clearFilter() }
+        .animation(.easeInOut(duration: 0.2), value: filter)
     }
 }
 
