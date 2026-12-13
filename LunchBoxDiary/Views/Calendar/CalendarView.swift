@@ -103,6 +103,7 @@ struct CalendarView: View {
                         }
                         .font(.subheadline)
                         .padding(.leading, 12)
+                        .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     Button { filter = FilterState() } label: {
