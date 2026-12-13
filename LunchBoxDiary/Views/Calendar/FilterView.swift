@@ -87,7 +87,7 @@ struct FilterView: View {
             .searchable(
                 text: $searchName,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "タイトルを検索"
+                prompt: "名前で探す"
             )
             .navigationTitle("絞り込み")
             .navigationBarTitleDisplayMode(.inline)
