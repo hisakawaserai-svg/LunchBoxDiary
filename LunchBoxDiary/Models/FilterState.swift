@@ -23,4 +23,12 @@ struct FilterState: Equatable {
         let matchesEvents = eventIDs.isEmpty || eventIDs.isSubset(of: lunchEventIDs)
         return matchesWho && matchesEvents
     }
+    
+    /// 削除されて存在しなくなった人・イベントを、条件から取り除く
+    mutating func removeMissingFilter(whoIDs: Set<UUID>, eventIDs existingEventIDs: Set<UUID>) {
+        if let id = whoID, !whoIDs.contains(id) {
+            whoID = nil
+        }
+        eventIDs.formIntersection(existingEventIDs)
+    }
 }

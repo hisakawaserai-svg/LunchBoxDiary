@@ -40,6 +40,9 @@ struct CalendarView: View {
             .map(\.name)
             .joined(separator: "、")
     }
+    private func clearFilter() {
+        filter.removeMissingFilter(whoIDs: Set(whos.map(\.id)), eventIDs: Set(events.map(\.id)))
+    }
     
     var body: some View {
         VStack {
@@ -156,6 +159,8 @@ struct CalendarView: View {
             .padding()
             MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
         }
+        .onChange(of: whos) { clearFilter() }
+        .onChange(of: events) { clearFilter() }
         .animation(.easeInOut(duration: 0.2), value: filter)
     }
 }
