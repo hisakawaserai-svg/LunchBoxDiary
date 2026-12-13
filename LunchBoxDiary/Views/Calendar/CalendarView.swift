@@ -65,7 +65,7 @@ struct CalendarView: View {
                 .frame(maxWidth: 220)   // 幅固定だと文字サイズ拡大で切れるため、上限だけ指定
                 Spacer()
                 Button { showFilter = true } label: {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Image(systemName: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                         .font(.title)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
