@@ -9,8 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct FilterView: View {
-    @Binding var selectedWhoID: UUID?
-    @Binding var selectedEventIDs: Set<UUID>
+    @Binding var filter: FilterState
     let lunches: [LunchBox]
     
     @Environment(\.dismiss) private var dismiss
@@ -45,13 +44,13 @@ struct FilterView: View {
                     Section("誰に(1人だけ・横にスクロール)") {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                Chip(title: "指定なし", isOn: selectedWhoID == nil) {
-                                    selectedWhoID = nil
+                                Chip(title: "指定なし", isOn: filter.whoID == nil) {
+                                    filter.whoID = nil
                                 }
                                 ForEach(filteredWhos) { who in
-                                    let isOn = selectedWhoID == who.id
+                                    let isOn = filter.whoID == who.id
                                     Chip(title: who.name, isOn: isOn) {
-                                        selectedWhoID = isOn ? nil : who.id
+                                        filter.whoID = isOn ? nil : who.id
                                     }
                                 }
                             }
@@ -60,9 +59,9 @@ struct FilterView: View {
                     Section("イベント(いくつでも)") {
                         let count = eventCounts
                         ForEach(filteredEvents) { event in
-                            let isOn = selectedEventIDs.contains(event.id)
+                            let isOn = filter.eventIDs.contains(event.id)
                             Button {
-                                selectedEventIDs.toggle(event.id)
+                                filter.eventIDs.toggle(event.id)
                             } label: {
                                 HStack(spacing: 12) {
                                     Text(event.name)
@@ -95,10 +94,9 @@ struct FilterView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("リセット") {
-                        selectedWhoID = nil
-                        selectedEventIDs = []
+                        filter = FilterState()
                     }
-                    .disabled(selectedWhoID == nil && selectedEventIDs.isEmpty)
+                    .disabled(!filter.isActive)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: { Text("完了") }
@@ -134,8 +132,7 @@ private struct Chip: View {
 }
 
 #Preview {
-    @Previewable @State var selectedWhoID: UUID? = nil
-    @Previewable @State var selectedEventIDs: Set<UUID> = []
+    @Previewable @State var filter = FilterState()
     @Previewable @State var lunches: [LunchBox] = []
-    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs, lunches: lunches)
+    FilterView(filter: $filter, lunches: lunches)
 }

@@ -22,17 +22,12 @@ struct CalendarView: View {
     @State private var showSetting: Bool = false
     @State private var displayMode: DisplayMode = .calendar
     @State private var showFilter: Bool = false
-    @State private var selectedWhoID: UUID? = nil
-    @State private var selectedEventIDs: Set<UUID> = []
+    @State private var filter: FilterState = FilterState()
     @State private var showDatePicker: Bool = false
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
-        allLunches.filter { lunch in
-            let matchesWho = selectedWhoID == nil || lunch.who?.id == selectedWhoID
-            let matchesEvents = selectedEventIDs.isEmpty || (lunch.events ?? []).contains { selectedEventIDs.contains($0.id) }
-            return matchesWho && matchesEvents
-        }
+        allLunches.filter(filter.matches)
     }
     private var lunchesByDay: [Date: [LunchBox]] {
         Dictionary(grouping: filteredLunches) { calendar.startOfDay(for: $0.date) }
@@ -69,7 +64,7 @@ struct CalendarView: View {
                 }
                 .accessibilityLabel("絞り込み")
                 .fullScreenCover(isPresented: $showFilter) {
-                    FilterView(selectedWhoID: $selectedWhoID, selectedEventIDs: $selectedEventIDs, lunches: allLunches)
+                    FilterView(filter: $filter, lunches: allLunches)
                 }
             }
             .padding(.horizontal, 8)
