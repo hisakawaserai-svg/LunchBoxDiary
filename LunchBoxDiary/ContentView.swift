@@ -56,10 +56,14 @@ struct ContentView: View {
                 isShowCreate.toggle()
             } label: {
                 Image(systemName: "plus")
-                    .font(.largeTitle)
-                    .padding()
-                    
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(Color.accentColor, in: .circle)
             }
+            .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+            .padding()
+            .accessibilityLabel("記録を作成")
         }
         .frame(maxWidth: .infinity)
         .fullScreenCover(isPresented: $isShowCreate) {
