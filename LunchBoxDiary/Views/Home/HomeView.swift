@@ -1,5 +1,5 @@
 //
-//  CalendarView.swift
+//  HomeView.swift
 //  LunchBoxDiary
 //
 //  Created by h S. on 2026/12/05.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct CalendarView: View {
+struct HomeView: View {
     private enum DisplayMode: String, CaseIterable {
         case calendar = "カレンダー"
         case list = "リスト"
@@ -167,6 +167,6 @@ struct CalendarView: View {
 }
 
 #Preview {
-    CalendarView()
+    HomeView()
         .modelContainer(for: [LunchBox.self, Event.self, Who.self], inMemory: true)
 }
