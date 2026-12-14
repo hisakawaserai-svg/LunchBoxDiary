@@ -52,7 +52,7 @@ struct MonthCalendarView: View {
                     .scrollBounceBehavior(.basedOnSize)
                 }
             }
-            .tabViewStyle(.page)
+            .tabViewStyle(.page(indexDisplayMode: .never))
             .onChange(of: displayedMonth) {
                 monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
             }
