@@ -66,6 +66,8 @@ struct DayCellView: View {
     @State var cell: DayCell
     @State var selectedLunch: LunchBox?
     
+    @State private var createCell: DayCell?
+    
     let lunchesByDay: [Date: [LunchBox]]
     let calendar = Calendar.app
     
@@ -113,6 +115,19 @@ struct DayCellView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 84, alignment: .top)
+        .contentShape(.rect)
+        .contextMenu {
+            if cell.date != nil {
+                Button {
+                    createCell = cell
+                } label: {
+                    Label("この日に記録を作成", systemImage: "plus")
+                }
+            }
+        }
+        .fullScreenCover(item: $createCell) { cell in
+            CreateView(createDate: cell.date)
+        }
         .sheet(item: $selectedLunch) { lunch in
             DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
         }

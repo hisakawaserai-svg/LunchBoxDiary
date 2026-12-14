@@ -15,13 +15,13 @@ struct CreateView: View {
     @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
     @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
     
-    init(lunch: LunchBox? = nil) {
+    init(lunch: LunchBox? = nil, createDate: Date? = nil) {
         self.lunch = lunch
 
         _title = State(initialValue: lunch?.title ?? "")
         _mainImage = State(initialValue: lunch?.image)
         _thumbImage = State(initialValue: lunch?.thumbnail)
-        _date = State(initialValue: lunch?.date ?? Date())
+        _date = State(initialValue: lunch?.date ?? createDate ?? Date())
         _memo = State(initialValue: lunch?.memo ?? "")
         _frameColor = State(initialValue: Color(hex: lunch?.frame.color ?? "#FF2D55") ?? .pink)
         _frameTheme = State(initialValue: lunch?.frame.theme ?? .def)
