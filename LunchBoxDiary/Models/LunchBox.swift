@@ -34,6 +34,10 @@ final class LunchBox {
         self.who = who
         self.frame = frame
     }
+    
+    var eventNames: String {
+        (events ?? []).map(\.name).sorted().joined(separator: "、")
+    }
 }
 
 @Model
