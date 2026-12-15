@@ -20,6 +20,7 @@ struct LunchListView: View {
     }
     
     @State private var scrolledMonth: Date?
+    @State private var selectedLunch: LunchBox?
     
     let calendar = Calendar.app
     
@@ -29,26 +30,78 @@ struct LunchListView: View {
                 LazyVStack(alignment: .leading) {
                     ForEach(sections) { section in
                         VStack(alignment: .leading) {
-                            let year = calendar.component(.year, from: section.month)
-                            let month = calendar.component(.month, from: section.month)
-                            Text("\(year)年 \(month)月")
-                            ForEach(section.lunches) { lunch in
-                                Text(lunch.title ?? defaultTitle)
-                                    .padding()
+                            Section {
+                                ForEach(section.lunches) { lunch in
+                                    Button {
+                                        selectedLunch = lunch
+                                    } label: {
+                                        HStack(spacing: 12) {
+                                            LunchMiniCard(lunch: lunch)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(lunch.title ?? defaultTitle)
+                                                Text(lunch.date.monthDayWeekday)
+                                                    .font(.subheadline)
+                                                    .foregroundStyle(.secondary)
+                                                HStack(spacing: 12) {
+                                                    if let who = lunch.who {
+                                                        Label(who.name, systemImage: "person")
+                                                    }
+                                                    if !lunch.eventNames.isEmpty {
+                                                        Label(lunch.eventNames, systemImage: "flag")
+                                                    }
+                                                }
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                            }
+                                            Spacer()
+                                            Image(systemName: "chevron.right")
+                                                .font(.footnote.weight(.semibold))
+                                                .foregroundStyle(.tertiary)
+                                                .accessibilityHidden(true)
+                                        }
+                                        .padding(.vertical, 8)
+                                        .contentShape(.rect)
+                                    }
+                                    .buttonStyle(.plain)
+                                    Divider()
+                                }
+                            } header: {
+                                let year = calendar.component(.year, from: section.month)
+                                let month = calendar.component(.month, from: section.month)
+                                Text("\(year)年 \(month)月")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 16).padding(.vertical, 6)
+                                    .background(Color(.systemGray6))
                             }
                         }
+                        .padding(.horizontal, 8)
                     }
                 }
                 .scrollTargetLayout()
             }
             .scrollPosition(id: $scrolledMonth, anchor: .top)
             .onAppear {
-                if let month = scrolledMonth { proxy.scrollTo(month, anchor: .top) }
+                if let month = scrolledMonth {
+                    proxy.scrollTo(month, anchor: .top)
+                    displayedMonth = month
+                }
+            }
+            .onChange(of: scrolledMonth) {
+                if let month = scrolledMonth, month != displayedMonth {
+                    displayedMonth = month
+                }
             }
             .onChange(of: displayedMonth) {
-                let month = sections.nearestMonth(to: displayedMonth)
+                guard let month = sections.nearestMonth(to: displayedMonth) else { return }
+                if month != displayedMonth { displayedMonth = month }
+                guard month != scrolledMonth else { return }
                 scrolledMonth = month
-                if let month { proxy.scrollTo(month, anchor: .top) }
+                proxy.scrollTo(month, anchor: .top)
+            }
+            .sheet(item: $selectedLunch) { lunch in
+                DetailView(lunches: lunches, startID: lunch.id)
             }
         }
     }
