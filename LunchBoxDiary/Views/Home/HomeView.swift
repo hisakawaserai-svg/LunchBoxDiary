@@ -40,6 +40,9 @@ struct HomeView: View {
             .map(\.name)
             .joined(separator: "、")
     }
+    private var sections: [MonthSection] {
+        MonthSection.make(from: filteredLunches)
+    }
     private func clearFilter() {
         filter.removeMissingFilter(whoIDs: Set(whos.map(\.id)), eventIDs: Set(events.map(\.id)))
     }
@@ -142,26 +145,48 @@ struct HomeView: View {
                 Spacer()
                 Group {
                     Button {
-                        displayedMonth = calendar.monthByAdding(displayedMonth, -1)
+                        switch displayMode {
+                        case .calendar: displayedMonth = calendar.monthByAdding(displayedMonth, -1)
+                        case .list:
+                            if let month = sections.previousMonth(before: displayedMonth) {
+                                displayedMonth = month
+                            }
+                        }
                     } label: {
                         Image(systemName: "chevron.backward")
                             .frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }
+                    .disabled(displayMode == .list && sections.previousMonth(before: displayedMonth) == nil)
+                    .accessibilityLabel(displayMode == .list ? "記録のある前の月" : "前の月")
                     Button {
-                        displayedMonth = calendar.monthByAdding(displayedMonth, 1)
+                        switch displayMode {
+                        case .calendar: displayedMonth = calendar.monthByAdding(displayedMonth, 1)
+                        case .list:
+                            if let month = sections.nextMonth(after: displayedMonth) {
+                                displayedMonth = month
+                            }
+                        }
                     } label: {
                         Image(systemName: "chevron.forward")
                             .frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }
+                    .disabled(displayMode == .list && sections.nextMonth(after: displayedMonth) == nil)
+                    .accessibilityLabel(displayMode == .list ? "記録のある次の月" : "次の月")
                 }
             }
             .padding()
-            MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
+            switch displayMode {
+            case .calendar: MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
+            case .list: LunchListView(lunches: filteredLunches, displayedMonth: $displayedMonth)
+            }
         }
         .onChange(of: whos) { clearFilter() }
         .onChange(of: events) { clearFilter() }
+        .onChange(of: displayedMonth) {
+            monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
+        }
         .animation(.easeInOut(duration: 0.2), value: filter)
     }
 }

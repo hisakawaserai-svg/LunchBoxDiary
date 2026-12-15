@@ -53,9 +53,6 @@ struct MonthCalendarView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .onChange(of: displayedMonth) {
-                monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
-            }
         }
     }
 }
