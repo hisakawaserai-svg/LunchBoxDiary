@@ -70,14 +70,13 @@ struct LunchListView: View {
                                     }
                                 }
                             } header: {
-                                let year = calendar.component(.year, from: section.month)
-                                let month = calendar.component(.month, from: section.month)
-                                Text("\(year)年 \(month)月")
+                                Text(section.month.yearMonthText)
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, 16).padding(.vertical, 6)
                                     .background(Color(.systemGray6))
+                                    .accessibilityAddTraits(.isHeader)
                             }
                         }
                         .padding(.horizontal, 8)
