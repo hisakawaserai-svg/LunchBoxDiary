@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct BirdMascot: View {
+    var isPuzzled: Bool = false
+    
     var body: some View {
         Canvas { ctx, size in
             let scale = size.width / 100
@@ -68,10 +70,20 @@ struct BirdMascot: View {
                 ctx.fill(cheek, with: .color(Color(red: 1.0, green: 0.588, blue: 0.667).opacity(0.7)))
             }
         }
+        .rotationEffect(.degrees(isPuzzled ? -7 : 0))
+        .overlay(alignment: .topTrailing) {
+            if isPuzzled {
+                Text("？")
+                    .font(.title.bold())
+                    .foregroundStyle(Color(.systemGray))
+                    .rotationEffect(.degrees(12))
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 
 #Preview {
-    BirdMascot()
+    BirdMascot(isPuzzled: true)
         .frame(width: 140, height: 140)
 }

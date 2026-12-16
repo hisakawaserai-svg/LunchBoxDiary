@@ -28,6 +28,7 @@ struct HomeView: View {
     @State private var showDatePicker: Bool = false
     @State private var showNoRecordAlert = false
     @State private var noRecordMonth: Date?
+    @State private var isShowCreate: Bool = false
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
@@ -181,9 +182,53 @@ struct HomeView: View {
             .padding()
             switch displayMode {
             case .calendar: MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
-            case .list: LunchListView(lunches: filteredLunches, displayedMonth: $displayedMonth)
+            case .list:
+                if allLunches.isEmpty {
+                    ContentUnavailableView {
+                        BirdMascot()
+                            .frame(width: 140, height: 140)
+                            .accessibilityHidden(true)
+                        Text("まだ記録がありません")
+                            .font(.title2.bold())
+                            .padding(.bottom, 8)
+                    } description: {
+                        Text("今日のお弁当を、1つ残してみましょう。\nここに、思い出が並んでいきます。")
+                    } actions: {
+                        Button {
+                            isShowCreate = true
+                        } label: {
+                            Label("お弁当を記録する", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    }
+                    .padding(.bottom, 120)
+                } else if filteredLunches.isEmpty {
+                    ContentUnavailableView {
+                        BirdMascot(isPuzzled: true)
+                            .frame(width: 140, height: 140)
+                            .accessibilityHidden(true)
+                        Text("見つかりませんでした")
+                            .font(.title2.bold())
+                            .padding(.bottom, 8)
+                    } description: {
+                        Text("この条件に合う記録は、ありません。\n条件を、変えてみてください。")
+                    } actions: {
+                        Button {
+                            filter = FilterState()
+                        } label: {
+                            Label("絞り込みを解除", systemImage: "line.3.horizontal.decrease.circle.fill")
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                    }
+                    .padding(.bottom, 120)
+                } else {
+                    LunchListView(lunches: filteredLunches, displayedMonth: $displayedMonth)
+                }
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: filter)
         .onChange(of: whos) { clearFilter() }
         .onChange(of: events) { clearFilter() }
         .onChange(of: displayedMonth) {
@@ -201,7 +246,9 @@ struct HomeView: View {
                 Text("\(month.yearMonthText)には記録がなかったので、\(near.yearMonthText)に移動します。")
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: filter)
+        .fullScreenCover(isPresented: $isShowCreate) {
+            CreateView()
+        }
     }
 }
 
