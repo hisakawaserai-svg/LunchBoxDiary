@@ -85,6 +85,7 @@ struct LunchListView: View {
                 }
                 .scrollTargetLayout()
             }
+            .contentMargins(.bottom, 88, for: .scrollContent)
             .scrollPosition(id: $scrolledMonth, anchor: .top)
             .onAppear {
                 if let month = scrolledMonth {
