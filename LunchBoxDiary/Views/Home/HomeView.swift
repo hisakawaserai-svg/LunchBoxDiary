@@ -26,6 +26,8 @@ struct HomeView: View {
     @State private var showFilter: Bool = false
     @State private var filter: FilterState = FilterState()
     @State private var showDatePicker: Bool = false
+    @State private var showNoRecordAlert = false
+    @State private var noRecordMonth: Date?
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
@@ -186,6 +188,18 @@ struct HomeView: View {
         .onChange(of: events) { clearFilter() }
         .onChange(of: displayedMonth) {
             monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
+            if displayMode == .list, let near = sections.nearestMonth(to: displayedMonth), near != displayedMonth {
+                noRecordMonth = displayedMonth
+                showNoRecordAlert = true
+            }
+        }
+        .alert("記録がありません", isPresented: $showNoRecordAlert) {
+            Button("OK") {}
+        } message: {
+            if let month = noRecordMonth,
+               let near = sections.nearestMonth(to: month) {
+                Text("\(month.yearMonthText)には記録がなかったので、\(near.yearMonthText)に移動します。")
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: filter)
     }
