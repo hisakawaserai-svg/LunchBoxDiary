@@ -45,9 +45,11 @@ struct LunchListView: View {
                                                 HStack(spacing: 12) {
                                                     if let who = lunch.who {
                                                         Label(who.name, systemImage: "person")
+                                                            .lineLimit(1)
                                                     }
                                                     if !lunch.eventNames.isEmpty {
                                                         Label(lunch.eventNames, systemImage: "flag")
+                                                            .lineLimit(1)
                                                     }
                                                 }
                                                 .font(.caption)
@@ -63,7 +65,9 @@ struct LunchListView: View {
                                         .contentShape(.rect)
                                     }
                                     .buttonStyle(.plain)
-                                    Divider()
+                                    if section.lunches.last?.id != lunch.id {
+                                        Divider()
+                                    }
                                 }
                             } header: {
                                 let year = calendar.component(.year, from: section.month)
