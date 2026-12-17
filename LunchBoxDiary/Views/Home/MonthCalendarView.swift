@@ -48,6 +48,7 @@ struct MonthCalendarView: View {
                             }
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
+                        .padding(.top, 8)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                 }
@@ -81,7 +82,12 @@ struct DayCellView: View {
     var body: some View {
         VStack(spacing: 4) {
             Button {
-                selectedLunch = firstLunch
+                guard cell.date != nil else { return }
+                if let firstLunch {
+                    selectedLunch = firstLunch
+                } else {
+                    createCell = cell
+                }
             } label: {
                 VStack(spacing: 0) {
                     if let date = cell.date {
@@ -107,26 +113,39 @@ struct DayCellView: View {
                         }
                     } else { Text("") }
                 }
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 84, alignment: .top)
-        .contentShape(.rect)
-        .contextMenu {
-            if cell.date != nil {
-                Button {
-                    createCell = cell
-                } label: {
-                    Label("この日に記録を作成", systemImage: "plus")
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .frame(height: 72, alignment: .top)
+                .contentShape(.rect)
+                .contextMenu {
+                    if cell.date != nil {
+                        Button {
+                            createCell = cell
+                        } label: {
+                            Label("この日に記録を作成", systemImage: "plus")
+                        }
+                    }
                 }
             }
+            .buttonStyle(DayCellButtonStyle())
         }
+        .frame(height: 84, alignment: .top)
         .fullScreenCover(item: $createCell) { cell in
             CreateView(createDate: cell.date)
         }
         .sheet(item: $selectedLunch) { lunch in
             DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
         }
+    }
+}
+
+/// 押している間だけ、マスの背景を薄く色づけして、押せたことが分かるようにする
+private struct DayCellButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                configuration.isPressed ? Color.primary.opacity(0.12) : .clear,
+                in: .rect(cornerRadius: 10)
+            )
+            .animation(configuration.isPressed ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
