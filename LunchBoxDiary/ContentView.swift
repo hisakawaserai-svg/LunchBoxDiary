@@ -10,46 +10,12 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \LunchBox.date, order: .reverse) private var lunchBoxes: [LunchBox]
     
     @State private var isShowCreate: Bool = false
-    @State private var selectedLunch: LunchBox?
 
     var body: some View {
         VStack {
-            CalendarView()
-            // 仮
-            /*
-            List {
-                ForEach(lunchBoxes) { lunch in
-                    Button {
-                        selectedLunch = lunch
-                    } label: {
-                        VStack(alignment: .leading) {
-                            HStack {
-                                Text(lunch.title ?? defaultTitle)
-                                Text(lunch.date, format: .dateTime.year().month(.twoDigits).day(.twoDigits))
-                            }
-                            if let events = lunch.events {
-                                HStack {
-                                    Text("イベント：")
-                                    ForEach(events) { event in
-                                        Text(event.name)
-                                    }
-                                }
-                            }
-                            if let w = lunch.who {
-                                HStack {
-                                    Text("誰に：")
-                                    Text("\(w.name)")
-                                }
-                            }
-                            Text(lunch.frame.color)
-                        }
-                    }
-                }
-            }
-            */
+            HomeView()
         }
         .overlay(alignment: .bottomTrailing) {
             Button {
@@ -68,9 +34,6 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         .fullScreenCover(isPresented: $isShowCreate) {
             CreateView()
-        }
-        .sheet(item: $selectedLunch) { lunch in
-            DetailView(lunches: lunchBoxes, startID: lunch.id)
         }
     }
 }

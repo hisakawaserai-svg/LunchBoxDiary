@@ -1,5 +1,5 @@
 //
-//  CalendarView.swift
+//  HomeView.swift
 //  LunchBoxDiary
 //
 //  Created by h S. on 2026/12/05.
@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct CalendarView: View {
+struct HomeView: View {
     private enum DisplayMode: String, CaseIterable {
         case calendar = "カレンダー"
         case list = "リスト"
@@ -26,6 +26,9 @@ struct CalendarView: View {
     @State private var showFilter: Bool = false
     @State private var filter: FilterState = FilterState()
     @State private var showDatePicker: Bool = false
+    @State private var showNoRecordAlert = false
+    @State private var noRecordMonth: Date?
+    @State private var isShowCreate: Bool = false
     
     let calendar = Calendar.app
     private var filteredLunches: [LunchBox] {
@@ -39,6 +42,9 @@ struct CalendarView: View {
             .filter { filter.eventIDs.contains($0.id) }
             .map(\.name)
             .joined(separator: "、")
+    }
+    private var sections: [MonthSection] {
+        MonthSection.make(from: filteredLunches)
     }
     private func clearFilter() {
         filter.removeMissingFilter(whoIDs: Set(whos.map(\.id)), eventIDs: Set(events.map(\.id)))
@@ -142,31 +148,111 @@ struct CalendarView: View {
                 Spacer()
                 Group {
                     Button {
-                        displayedMonth = calendar.monthByAdding(displayedMonth, -1)
+                        switch displayMode {
+                        case .calendar: displayedMonth = calendar.monthByAdding(displayedMonth, -1)
+                        case .list:
+                            if let month = sections.previousMonth(before: displayedMonth) {
+                                displayedMonth = month
+                            }
+                        }
                     } label: {
                         Image(systemName: "chevron.backward")
                             .frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }
+                    .disabled(displayMode == .list && sections.previousMonth(before: displayedMonth) == nil)
+                    .accessibilityLabel(displayMode == .list ? "記録のある前の月" : "前の月")
                     Button {
-                        displayedMonth = calendar.monthByAdding(displayedMonth, 1)
+                        switch displayMode {
+                        case .calendar: displayedMonth = calendar.monthByAdding(displayedMonth, 1)
+                        case .list:
+                            if let month = sections.nextMonth(after: displayedMonth) {
+                                displayedMonth = month
+                            }
+                        }
                     } label: {
                         Image(systemName: "chevron.forward")
                             .frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }
+                    .disabled(displayMode == .list && sections.nextMonth(after: displayedMonth) == nil)
+                    .accessibilityLabel(displayMode == .list ? "記録のある次の月" : "次の月")
                 }
             }
             .padding()
-            MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
+            switch displayMode {
+            case .calendar: MonthCalendarView(monthGroups: $monthGroups, displayedMonth: $displayedMonth, lunchesByDay: lunchesByDay)
+            case .list:
+                if allLunches.isEmpty {
+                    ContentUnavailableView {
+                        BirdMascot()
+                            .frame(width: 140, height: 140)
+                            .accessibilityHidden(true)
+                        Text("まだ記録がありません")
+                            .font(.title2.bold())
+                            .padding(.bottom, 8)
+                    } description: {
+                        Text("今日のお弁当を、1つ残してみましょう。\nここに、思い出が並んでいきます。")
+                    } actions: {
+                        Button {
+                            isShowCreate = true
+                        } label: {
+                            Label("お弁当を記録する", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    }
+                    .padding(.bottom, 120)
+                } else if filteredLunches.isEmpty {
+                    ContentUnavailableView {
+                        BirdMascot(isPuzzled: true)
+                            .frame(width: 140, height: 140)
+                            .accessibilityHidden(true)
+                        Text("見つかりませんでした")
+                            .font(.title2.bold())
+                            .padding(.bottom, 8)
+                    } description: {
+                        Text("この条件に合う記録は、ありません。\n条件を、変えてみてください。")
+                    } actions: {
+                        Button {
+                            filter = FilterState()
+                        } label: {
+                            Label("絞り込みを解除", systemImage: "line.3.horizontal.decrease.circle.fill")
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                    }
+                    .padding(.bottom, 120)
+                } else {
+                    LunchListView(lunches: filteredLunches, displayedMonth: $displayedMonth)
+                }
+            }
         }
+        .animation(AppAnimation.filter, value: filter)
         .onChange(of: whos) { clearFilter() }
         .onChange(of: events) { clearFilter() }
-        .animation(.easeInOut(duration: 0.2), value: filter)
+        .onChange(of: displayedMonth) {
+            monthGroups = MonthGroup.makeGroups(displayedMonth, monthGroups)
+            if displayMode == .list, let near = sections.nearestMonth(to: displayedMonth), near != displayedMonth {
+                noRecordMonth = displayedMonth
+                showNoRecordAlert = true
+            }
+        }
+        .alert("記録がありません", isPresented: $showNoRecordAlert) {
+            Button("OK") {}
+        } message: {
+            if let month = noRecordMonth,
+               let near = sections.nearestMonth(to: month) {
+                Text("\(month.yearMonthText)には記録がなかったので、\(near.yearMonthText)に移動します。")
+            }
+        }
+        .fullScreenCover(isPresented: $isShowCreate) {
+            CreateView()
+        }
     }
 }
 
 #Preview {
-    CalendarView()
+    HomeView()
         .modelContainer(for: [LunchBox.self, Event.self, Who.self], inMemory: true)
 }

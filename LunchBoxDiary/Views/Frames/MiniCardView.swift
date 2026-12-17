@@ -30,7 +30,6 @@ struct MiniCardView: View {
             }
             .frame(width: 44, height: 42)
             .clipShape(.rect(cornerRadius: 6))
-            .padding(.bottom, label == nil ? 11 : 0)
         }
         .frame(width: 52, height: 72, alignment: label == nil ? .center : .top)
         .background(color, in: .rect(cornerRadius: 10))

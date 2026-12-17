@@ -46,6 +46,13 @@ extension Date {
         let dayNumber = Calendar.app.component(.day, from: self.startOfDay)
         return "\(monthNumber)/\(dayNumber)"
     }
+    
+    ///日付の年月を返す。例: 2026年12月
+    var yearMonthText: String {
+        let year = Calendar.app.component(.year, from: self)
+        let month = Calendar.app.component(.month, from: self)
+        return "\(year)年\(month)月"
+    }
 }
 
 enum DateStyle { case dot, slash, kanji }

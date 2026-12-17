@@ -25,3 +25,18 @@ extension Array where Element == LunchBox {
             .sorted { $0.day < $1.day }
     }
 }
+
+extension Array where Element == MonthSection {
+    /// months の中で、target に一番近い月初を返す(months が空なら nil)
+    func nearestMonth(to target: Date) -> Date? {
+        self.min { abs($0.month.timeIntervalSince(target)) < abs($1.month.timeIntervalSince(target)) }?.month
+    }
+    /// monthsの中で、targetよりも前の一番近い月を返す
+    func previousMonth(before target: Date) -> Date? {
+        self.last { $0.month < target }?.month
+    }
+    /// monthsの中で、targetよりも後の一番近い月を返す
+    func nextMonth(after target: Date) -> Date? {
+        self.first { target < $0.month }?.month
+    }
+}

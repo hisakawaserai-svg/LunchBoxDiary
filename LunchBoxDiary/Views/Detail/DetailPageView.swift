@@ -15,11 +15,6 @@ struct DetailPageView: View {
     let lunch: LunchBox
     @State private var uiImage: UIImage?
     
-    private var eventNames: String {
-        let names = lunch.events?.map(\.name).sorted() ?? []
-        return names.isEmpty ? "なし" : names.joined(separator: "、")
-    }
-    
     @State private var isShowDeleteAlert: Bool = false
     
     var body: some View {
@@ -36,7 +31,7 @@ struct DetailPageView: View {
                     HStack {
                         Text("イベント")
                         Spacer()
-                        Text(eventNames)
+                        Text(lunch.eventNames.isEmpty ? "なし" : lunch.eventNames)
                             .foregroundColor(.secondary)
                     }
                     
