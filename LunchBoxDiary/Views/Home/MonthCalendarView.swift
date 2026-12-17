@@ -113,20 +113,21 @@ struct DayCellView: View {
                     } else { Text("") }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .frame(height: 84, alignment: .top)
+                .frame(height: 72, alignment: .top)
                 .contentShape(.rect)
+                .contextMenu {
+                    if cell.date != nil {
+                        Button {
+                            createCell = cell
+                        } label: {
+                            Label("この日に記録を作成", systemImage: "plus")
+                        }
+                    }
+                }
             }
             .buttonStyle(DayCellButtonStyle())
         }
-        .contextMenu {
-            if cell.date != nil {
-                Button {
-                    createCell = cell
-                } label: {
-                    Label("この日に記録を作成", systemImage: "plus")
-                }
-            }
-        }
+        .frame(height: 84, alignment: .top)
         .fullScreenCover(item: $createCell) { cell in
             CreateView(createDate: cell.date)
         }
