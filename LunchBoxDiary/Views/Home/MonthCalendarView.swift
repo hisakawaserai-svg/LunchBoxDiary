@@ -48,6 +48,7 @@ struct MonthCalendarView: View {
                             }
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
+                        .padding(.top, 8)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                 }
