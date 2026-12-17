@@ -104,6 +104,15 @@ struct LunchListView: View {
                 scrolledMonth = month
                 proxy.scrollTo(month, anchor: .top)
             }
+            .onChange(of: lunches) {
+                guard let near = sections.nearestMonth(to: displayedMonth) else { return }
+                if near != displayedMonth { displayedMonth = near }
+                scrolledMonth = near
+                Task {
+                    try? await Task.sleep(for: .seconds(AppAnimation.filterDuration))
+                    proxy.scrollTo(near, anchor: .top)
+                }
+            }
             .sheet(item: $selectedLunch) { lunch in
                 DetailView(lunches: lunches, startID: lunch.id)
             }

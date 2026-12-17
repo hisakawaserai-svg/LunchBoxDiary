@@ -228,7 +228,7 @@ struct HomeView: View {
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: filter)
+        .animation(AppAnimation.filter, value: filter)
         .onChange(of: whos) { clearFilter() }
         .onChange(of: events) { clearFilter() }
         .onChange(of: displayedMonth) {
