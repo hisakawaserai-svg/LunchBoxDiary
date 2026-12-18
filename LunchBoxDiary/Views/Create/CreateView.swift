@@ -129,6 +129,7 @@ struct CreateView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { dismiss() } label: { Image(systemName: "xmark") }
+                            .accessibilityLabel("閉じる")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { showPhotoSheet = true } label: { Image(systemName: "camera") }

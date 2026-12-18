@@ -131,6 +131,7 @@ struct PhotoSourceSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("閉じる")
                 }
             }
             .onChange(of: selectedImage) {
