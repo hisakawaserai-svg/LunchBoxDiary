@@ -84,7 +84,6 @@ struct CreateView: View {
                 }
                 .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                textIssue(.noImage)
                 Form {
                     Section(header: Text("")) {
                         VStack(alignment: .leading) {
@@ -177,6 +176,7 @@ struct CreateView: View {
         }
         .environment(\.canRotatePhoto, true)
         .environment(\.addPhotoAction, { showPhotoSheet = true })
+        .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)
     }
 }
 

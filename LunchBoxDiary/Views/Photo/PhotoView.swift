@@ -11,6 +11,7 @@ struct PhotoView: View {
     @Binding var image: UIImage?
     
     @Environment(\.addPhotoAction) private var addPhotoAction
+    @Environment(\.photoIssue) private var photoIssue
     
     var width: CGFloat = frameWidth
     var height: CGFloat = 176
@@ -37,7 +38,13 @@ struct PhotoView: View {
                         VStack(spacing: 6) {
                             Image(systemName: "camera").font(.system(size: 36))
                             Text("写真を追加").font(.headline)
-                            Text("撮影 または アルバムから選ぶ").font(.footnote)
+                            if let photoIssue {
+                                Label(photoIssue.message, systemImage: "photo.badge.exclamationmark")
+                                    .font(.footnote)
+                                    .foregroundStyle(Color(hex: "#B3261E") ?? .red) 
+                            } else {
+                                Text("撮影 または アルバムから選ぶ").font(.footnote)
+                            }
                         }
                         .foregroundStyle(Color(hex: "#4A3F36") ?? .primary)
                     }

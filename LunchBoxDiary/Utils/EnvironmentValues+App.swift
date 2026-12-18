@@ -11,4 +11,5 @@ extension EnvironmentValues {
     @Entry var canRotatePhoto: Bool = true
     // PhotoSourceSheetを表示する用
     @Entry var addPhotoAction: (() -> Void)? = nil
+    @Entry var photoIssue: ValidationIssue? = nil
 }
