@@ -175,6 +175,7 @@ struct CreateView: View {
                 .presentationDetents([.height(220)])
         }
         .environment(\.canRotatePhoto, true)
+        .environment(\.addPhotoAction, { showPhotoSheet = true })
     }
 }
 
