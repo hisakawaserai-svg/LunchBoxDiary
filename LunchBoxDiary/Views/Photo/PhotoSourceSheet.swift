@@ -119,6 +119,12 @@ struct PhotoSourceSheet: View {
                     .contentShape(.rect)
                 }
                 .padding(.horizontal, 16)
+                
+                Text("写真は、あとから変更できます")
+                    .font(.footnote)
+                    .foregroundStyle(.primary.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 16)
             }
             .navigationTitle("写真を追加")
             .navigationBarTitleDisplayMode(.inline)
