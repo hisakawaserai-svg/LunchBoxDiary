@@ -41,6 +41,7 @@ struct CreateView: View {
     
     @State private var scrolledTheme: FrameTheme?
     @State private var frameTheme: FrameTheme
+    @State private var showPhotoSheet: Bool = false
     
     @State private var selectedEventIDs: Set<UUID>
     @Query private var events: [Event]
@@ -76,6 +77,7 @@ struct CreateView: View {
                     }
                     .scrollTargetLayout()
                 }
+                .frame(height: frameHeight + 24)
                 .scrollPosition(id: $scrolledTheme)
                 .onChange(of: scrolledTheme) {
                     if let scrolledTheme { frameTheme = scrolledTheme }
@@ -99,10 +101,6 @@ struct CreateView: View {
                                     .font(.caption)
                                     .foregroundColor(titleCount > titleMaxLength ? .red : .secondary)
                             }
-                        }
-                        VStack(alignment: .leading) {
-                            PhotosPickerSection(uiImage: $uiImage, screenWidthPt: screenWidthPt)
-                            textIssue(.noImage)
                         }
                         DatePicker(
                             "日付",
@@ -130,6 +128,11 @@ struct CreateView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { dismiss() } label: { Image(systemName: "xmark") }
+                            .accessibilityLabel("閉じる")
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showPhotoSheet = true } label: { Image(systemName: "camera") }
+                            .accessibilityLabel(uiImage == nil ? "写真を追加" : "写真を変更")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("保存") {
@@ -167,7 +170,13 @@ struct CreateView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { newWidthPt in
             screenWidthPt = newWidthPt
         }
+        .sheet(isPresented: $showPhotoSheet) {
+            PhotoSourceSheet(uiImage: $uiImage, screenWidthPt: screenWidthPt)
+                .presentationDetents([.height(220)])
+        }
         .environment(\.canRotatePhoto, true)
+        .environment(\.addPhotoAction, { showPhotoSheet = true })
+        .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)
     }
 }
 
