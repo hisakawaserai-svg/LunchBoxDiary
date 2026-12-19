@@ -87,7 +87,7 @@ struct CreateView: View {
 
     var body: some View {
         NavigationStack {
-            VStack {
+            VStack(spacing: 0) {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 16) {
                         ForEach(FrameTheme.allCases, id: \.self) { t in
@@ -96,6 +96,7 @@ struct CreateView: View {
                     }
                     .scrollTargetLayout()
                 }
+                .background(Color(.systemGroupedBackground))
                 .frame(height: frameHeight + 24)
                 .scrollPosition(id: $scrolledTheme)
                 .onChange(of: scrolledTheme) {
@@ -221,6 +222,7 @@ struct CreateView: View {
                     }
                 }
             }
+            .background(Color(.systemGroupedBackground).ignoresSafeArea(edges: .top))
         }
         .onChange(of: uiImage) {
             let data = uiImage?.jpegData(compressionQuality: 1) ?? Data()
