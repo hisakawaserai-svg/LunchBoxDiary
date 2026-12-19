@@ -48,8 +48,6 @@ struct CreateView: View {
     @State private var issues: [ValidationIssue] = []
     @State private var showPhotoSheet: Bool = false
     @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
-    @State private var colorLabelSize: CGSize = .zero
-    @State private var pickerSize: CGSize = .zero
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -63,16 +61,7 @@ struct CreateView: View {
         whos.first { $0.id == selectedWhoID }
     }
     private var titleCount: Int { validChar(title) }
-    private var pickerScale: CGSize {
-        guard pickerSize.width > 0, pickerSize.height > 0 else {
-            return CGSize(width: 1, height: 1)
-        }
-        return CGSize(
-            width: colorLabelSize.width / pickerSize.width,
-            height: colorLabelSize.height / pickerSize.height
-        )
-    }
-
+    
     @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
         if issues.contains(validation) {
             Text(validation.message)
@@ -120,9 +109,19 @@ struct CreateView: View {
                         }
                     }
                     Section {
-                        DatePicker(selection: $date, displayedComponents: [.date]) {
-                            Label("日付", systemImage: "calendar")
-                                .foregroundStyle(.primary)
+                        FullRowPicker(
+                            picker: {
+                                DatePicker("", selection: $date, displayedComponents: [.date])
+                                    .accessibilityLabel("日付")
+                            }
+                        ) {
+                            HStack {
+                                Label("日付", systemImage: "calendar")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(date.displayDate(.kanji))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         NavigationLink {
                             WhoManageView(selection: $selectedWhoID)
@@ -156,29 +155,20 @@ struct CreateView: View {
                     }
                     .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                     Section {
-                        // ColorPicker は色見本の部分しかタップできない(contentShape も効かない)。
-                        // そこで本物を行全体に拡大して下に置き、見た目の行で覆っている。
-                        ZStack {
-                            ColorPicker("", selection: $frameColor, supportsOpacity: false)
-                                .labelsHidden()
-                                .onGeometryChange(for: CGSize.self) { $0.size } action: { pickerSize = $0 }
-                                .scaleEffect(x: pickerScale.width, y: pickerScale.height)
-                                .accessibilityLabel("フレーム色")
+                        FullRowPicker(
+                            picker: {
+                                ColorPicker("", selection: $frameColor, supportsOpacity: false)
+                                    .accessibilityLabel("フレーム色")
+                            }
+                        ) {
                             HStack {
                                 Label("フレーム色", systemImage: "paintpalette")
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 Circle().fill(frameColor)
                                     .frame(width: 28, height: 28)
-                                    .overlay {
-                                        Circle().stroke(.secondary)
-                                    }
+                                    .overlay { Circle().stroke(.secondary) }
                             }
-                            .background(Color(uiColor: .secondarySystemGroupedBackground))
-                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                            .onGeometryChange(for: CGSize.self) { $0.size } action: { colorLabelSize = $0 }
                         }
                     }
                     Section("メモ") {
