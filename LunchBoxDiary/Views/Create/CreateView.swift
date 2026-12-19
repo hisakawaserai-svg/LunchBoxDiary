@@ -57,11 +57,7 @@ struct CreateView: View {
     private var selectedEventsSummary: String {
         let names = selectedEvents.map(\.name).sorted()
         guard let first = names.first else { return "未選択" }
-        if names.count == 1 {
-            return first
-        } else {
-            return "\(first) 他\(names.count - 1)件"
-        }
+        return first
     }
     private var selectedWho: Who? {
         whos.first { $0.id == selectedWhoID }
@@ -149,6 +145,11 @@ struct CreateView: View {
                                 Spacer()
                                 Text(selectedEventsSummary)
                                     .foregroundStyle(.secondary)
+                                if selectedEvents.count > 1 {
+                                    Text("他\(selectedEvents.count - 1)件")
+                                        .fixedSize()
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .lineLimit(1)
                         }
