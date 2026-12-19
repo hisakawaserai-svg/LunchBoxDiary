@@ -28,6 +28,8 @@ struct FrameView: View {
             }
         }
         .frame(width: frameWidth, height: frameHeight, alignment: .topLeading)
+        .shadow(color: .primary.opacity(0.2), radius: 4, y: 2)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

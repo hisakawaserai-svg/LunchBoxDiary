@@ -141,11 +141,6 @@ struct DayCellView: View {
 /// 押している間だけ、マスの背景を薄く色づけして、押せたことが分かるようにする
 private struct DayCellButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(
-                configuration.isPressed ? Color.primary.opacity(0.12) : .clear,
-                in: .rect(cornerRadius: 10)
-            )
-            .animation(configuration.isPressed ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
+        configuration.label.pressedBackground(configuration.isPressed)
     }
 }

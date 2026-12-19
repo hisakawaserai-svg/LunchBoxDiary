@@ -9,12 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CreateView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
-    
-    @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
-    @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
-    
+    private var lunch: LunchBox?
     init(lunch: LunchBox? = nil, createDate: Date? = nil) {
         self.lunch = lunch
 
@@ -30,31 +25,48 @@ struct CreateView: View {
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
     }
-    private var lunch: LunchBox?
-    
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
+
+    @Query private var events: [Event]
+    @Query private var whos: [Who]
+
     @State private var title: String
-    @State private var mainImage: Data?
-    @State private var thumbImage: Data?
     @State private var date: Date
     @State private var memo: String
-    @State private var frameColor: Color
-    
-    @State private var scrolledTheme: FrameTheme?
-    @State private var frameTheme: FrameTheme
-    @State private var showPhotoSheet: Bool = false
-    
+    @State private var selectedWhoID: UUID?
     @State private var selectedEventIDs: Set<UUID>
-    @Query private var events: [Event]
+    @State private var frameColor: Color
+    @State private var frameTheme: FrameTheme
+    @State private var scrolledTheme: FrameTheme?
+    @State private var uiImage: UIImage?
+    @State private var mainImage: Data?
+    @State private var thumbImage: Data?
+
+    @State private var issues: [ValidationIssue] = []
+    @State private var showPhotoSheet: Bool = false
+    @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
+    @FocusState private var focusedField: Field?
+    @State private var isEditing = false
+    @State private var showWho = false
+    @State private var showEvent = false
+
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
     }
-    @State private var selectedWhoID: UUID?
-    @Query private var whos: [Who]
+    private var selectedEventsSummary: String {
+        let names = selectedEvents.map(\.name).sorted()
+        guard let first = names.first else { return "未選択" }
+        return first
+    }
     private var selectedWho: Who? {
         whos.first { $0.id == selectedWhoID }
     }
+    private var titleCount: Int { validChar(title) }
+    private enum Field { case title, memo }
     
-    @State private var issues: [ValidationIssue] = []
     @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
         if issues.contains(validation) {
             Text(validation.message)
@@ -62,32 +74,41 @@ struct CreateView: View {
                 .foregroundColor(.red)
         }
     }
-    private var titleCount: Int { validChar(title) }
-    
-    @State private var uiImage: UIImage?
-    
+
     var body: some View {
         NavigationStack {
-            VStack {
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: 16) {
-                        ForEach(FrameTheme.allCases, id: \.self) { t in
-                            FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
+            VStack(spacing: 0) {
+                if !isEditing {
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 16) {
+                            ForEach(FrameTheme.allCases, id: \.self) { t in
+                                FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
+                            }
                         }
+                        .scrollTargetLayout()
                     }
-                    .scrollTargetLayout()
+                    .frame(height: frameHeight + 24)
+                    .scrollPosition(id: $scrolledTheme)
+                    .onChange(of: scrolledTheme) {
+                        if let scrolledTheme { frameTheme = scrolledTheme }
+                    }
+                    .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
+                    .scrollTargetBehavior(.viewAligned)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                } else {
+                    Button { focusedField = nil } label: {
+                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date)
+                            .padding(.horizontal, 16)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("入力を終えて、フレームを表示")
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .frame(height: frameHeight + 24)
-                .scrollPosition(id: $scrolledTheme)
-                .onChange(of: scrolledTheme) {
-                    if let scrolledTheme { frameTheme = scrolledTheme }
-                }
-                .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
                 Form {
-                    Section(header: Text("")) {
+                    Section {
                         VStack(alignment: .leading) {
                             TextField("タイトル", text: $title)
+                                .focused($focusedField, equals: .title)
                             HStack {
                                 if issues.contains(.charLimit) {
                                     textIssue(.charLimit)
@@ -102,27 +123,111 @@ struct CreateView: View {
                                     .foregroundColor(titleCount > titleMaxLength ? .red : .secondary)
                             }
                         }
-                        DatePicker(
-                            "日付",
-                            selection: $date,
-                            displayedComponents: [.date]
-                        )
-                        HStack {
-                            NavigationLink("イベント") { EventManageView(selection: $selectedEventIDs) }
-                            Spacer()
-                            Text("\(selectedEvents.count)件選択中")
-                        }
-                        HStack {
-                            NavigationLink("誰に") {
-                                WhoManageView(selection: $selectedWhoID)
+                    }
+                    Section {
+                        FullRowPicker(
+                            picker: {
+                                DatePicker("", selection: $date, displayedComponents: [.date])
+                                    .accessibilityLabel("日付")
                             }
-                            Spacer()
-                            Text(selectedWho?.name ?? "未選択")
+                        ) {
+                            HStack {
+                                Label("日付", systemImage: "calendar")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(date.displayDate(.kanji))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        ColorPicker("フレーム色", selection: $frameColor, supportsOpacity: false)
+                        Button {
+                            focusedField = nil
+                            showWho = true
+                        } label: {
+                            HStack {
+                                Label("誰に", systemImage: "person")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(selectedWho?.name ?? "未選択")
+                                    .foregroundStyle(.secondary)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .lineLimit(1)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        Button {
+                            focusedField = nil
+                            showEvent = true
+                        } label: {
+                            HStack {
+                                Label("イベント", systemImage: "flag")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(selectedEventsSummary)
+                                    .foregroundStyle(.secondary)
+                                if selectedEvents.count > 1 {
+                                    Text("他\(selectedEvents.count - 1)件")
+                                        .fixedSize()
+                                        .foregroundStyle(.secondary)
+                                }
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .lineLimit(1)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                    Section {
+                        FullRowPicker(
+                            picker: {
+                                ColorPicker("", selection: $frameColor, supportsOpacity: false)
+                                    .accessibilityLabel("フレーム色")
+                            }
+                        ) {
+                            HStack {
+                                Label("フレーム色", systemImage: "paintpalette")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Circle().fill(frameColor)
+                                    .frame(width: 28, height: 28)
+                                    .overlay { Circle().stroke(.secondary) }
+                            }
+                        }
+                    }
+                    Section("メモ") {
                         TextField("メモ", text: $memo, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
                             .lineLimit(3...6)
+                            .focused($focusedField, equals: .memo)
+                    }
+                }
+                .navigationDestination(isPresented: $showWho) {
+                    WhoManageView(selection: $selectedWhoID)
+                }
+                .navigationDestination(isPresented: $showEvent) {
+                    EventManageView(selection: $selectedEventIDs)
+                }
+                .listSectionSpacing(.compact)
+                .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom) {
+                    if focusedField != nil {
+                        HStack {
+                            Spacer()
+                            Button { focusedField = nil } label: {
+                                Text("完了")
+                                    .foregroundStyle(Color.accentColor)
+                                    .padding(.horizontal, 16)
+                                    .frame(minHeight: 44)
+                                    .background(.regularMaterial, in: Capsule())
+                                    .contentShape(Capsule())
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.bottom, 4)
                     }
                 }
                 .toolbar {
@@ -161,11 +266,17 @@ struct CreateView: View {
                     }
                 }
             }
+            .background(Color(.systemGroupedBackground).ignoresSafeArea(edges: .top))
         }
         .onChange(of: uiImage) {
             let data = uiImage?.jpegData(compressionQuality: 1) ?? Data()
             mainImage = try? shrinkAndComp(data, px: screenWidthPx(scale: scale, pt: screenWidthPt))
             thumbImage = try? shrinkAndComp(data)
+        }
+        .onChange(of: focusedField) {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                isEditing = (focusedField != nil)
+            }
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { newWidthPt in
             screenWidthPt = newWidthPt
