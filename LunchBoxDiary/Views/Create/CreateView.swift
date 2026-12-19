@@ -98,7 +98,7 @@ struct CreateView: View {
                 .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
                 Form {
-                    Section(header: Text("")) {
+                    Section {
                         VStack(alignment: .leading) {
                             TextField("タイトル", text: $title)
                             HStack {
@@ -115,6 +115,8 @@ struct CreateView: View {
                                     .foregroundColor(titleCount > titleMaxLength ? .red : .secondary)
                             }
                         }
+                    }
+                    Section {
                         DatePicker(
                             "日付",
                             selection: $date,
@@ -132,6 +134,8 @@ struct CreateView: View {
                             Spacer()
                             Text("\(selectedEvents.count)件選択中")
                         }
+                    }
+                    Section {
                         // ColorPicker は色見本の部分しかタップできない(contentShape も効かない)。
                         // そこで本物を行全体に拡大して下に置き、見た目の行で覆っている。
                         ZStack {
@@ -156,11 +160,14 @@ struct CreateView: View {
                             .accessibilityHidden(true)
                             .onGeometryChange(for: CGSize.self) { $0.size } action: { colorLabelSize = $0 }
                         }
+                    }
+                    Section("メモ") {
                         TextField("メモ", text: $memo, axis: .vertical)
                             .textFieldStyle(.roundedBorder)
                             .lineLimit(3...6)
                     }
                 }
+                .listSectionSpacing(.compact)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { dismiss() } label: { Image(systemName: "xmark") }
