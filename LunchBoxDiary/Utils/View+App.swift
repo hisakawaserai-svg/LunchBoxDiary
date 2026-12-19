@@ -32,4 +32,13 @@ extension View {
     func countLabel(_ count: Int) -> some View {
         modifier(CountLabel(count: count))
     }
+
+    /// 押している間だけ、背景を薄く色づける(カレンダーのマスと、作成画面の行で共通)
+    func pressedBackground(_ isPressed: Bool, cornerRadius: CGFloat = 10) -> some View {
+        background(
+            isPressed ? Color.primary.opacity(0.12) : .clear,
+            in: .rect(cornerRadius: cornerRadius)
+        )
+        .animation(isPressed ? nil : .easeOut(duration: 0.1), value: isPressed)
+    }
 }
