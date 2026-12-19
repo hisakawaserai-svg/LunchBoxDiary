@@ -48,6 +48,7 @@ struct CreateView: View {
     @State private var issues: [ValidationIssue] = []
     @State private var showPhotoSheet: Bool = false
     @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
+    @FocusState private var focusedField: Field?
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -61,6 +62,7 @@ struct CreateView: View {
         whos.first { $0.id == selectedWhoID }
     }
     private var titleCount: Int { validChar(title) }
+    private enum Field { case title, memo }
     
     @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
         if issues.contains(validation) {
@@ -93,6 +95,7 @@ struct CreateView: View {
                     Section {
                         VStack(alignment: .leading) {
                             TextField("タイトル", text: $title)
+                                .focused($focusedField, equals: .title)
                             HStack {
                                 if issues.contains(.charLimit) {
                                     textIssue(.charLimit)
@@ -174,9 +177,28 @@ struct CreateView: View {
                     Section("メモ") {
                         TextField("メモ", text: $memo, axis: .vertical)
                             .lineLimit(3...6)
+                            .focused($focusedField, equals: .memo)
                     }
                 }
                 .listSectionSpacing(.compact)
+                .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom) {
+                    if focusedField != nil {
+                        HStack {
+                            Spacer()
+                            Button { focusedField = nil } label: {
+                                Text("完了")
+                                    .foregroundStyle(Color.accentColor)
+                                    .padding(.horizontal, 16)
+                                    .frame(minHeight: 44)
+                                    .background(.regularMaterial, in: Capsule())
+                                    .contentShape(Capsule())
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.bottom, 4)
+                    }
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { dismiss() } label: { Image(systemName: "xmark") }
