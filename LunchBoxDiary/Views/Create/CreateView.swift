@@ -163,7 +163,6 @@ struct CreateView: View {
                     }
                     Section("メモ") {
                         TextField("メモ", text: $memo, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
                             .lineLimit(3...6)
                     }
                 }
