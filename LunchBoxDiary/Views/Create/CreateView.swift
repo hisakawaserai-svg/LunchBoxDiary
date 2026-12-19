@@ -49,6 +49,9 @@ struct CreateView: View {
     @State private var showPhotoSheet: Bool = false
     @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
     @FocusState private var focusedField: Field?
+    @State private var isEditing = false
+    @State private var showWho = false
+    @State private var showEvent = false
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -75,22 +78,32 @@ struct CreateView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: 16) {
-                        ForEach(FrameTheme.allCases, id: \.self) { t in
-                            FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
+                if !isEditing {
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 16) {
+                            ForEach(FrameTheme.allCases, id: \.self) { t in
+                                FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
+                            }
                         }
+                        .scrollTargetLayout()
                     }
-                    .scrollTargetLayout()
+                    .frame(height: frameHeight + 24)
+                    .scrollPosition(id: $scrolledTheme)
+                    .onChange(of: scrolledTheme) {
+                        if let scrolledTheme { frameTheme = scrolledTheme }
+                    }
+                    .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
+                    .scrollTargetBehavior(.viewAligned)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                } else {
+                    Button { focusedField = nil } label: {
+                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date)
+                            .padding(.horizontal, 16)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("入力を終えて、フレームを表示")
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .background(Color(.systemGroupedBackground))
-                .frame(height: frameHeight + 24)
-                .scrollPosition(id: $scrolledTheme)
-                .onChange(of: scrolledTheme) {
-                    if let scrolledTheme { frameTheme = scrolledTheme }
-                }
-                .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
                 Form {
                     Section {
                         VStack(alignment: .leading) {
@@ -126,8 +139,9 @@ struct CreateView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        NavigationLink {
-                            WhoManageView(selection: $selectedWhoID)
+                        Button {
+                            focusedField = nil
+                            showWho = true
                         } label: {
                             HStack {
                                 Label("誰に", systemImage: "person")
@@ -135,11 +149,16 @@ struct CreateView: View {
                                 Spacer()
                                 Text(selectedWho?.name ?? "未選択")
                                     .foregroundStyle(.secondary)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
                             }
                             .lineLimit(1)
                         }
-                        NavigationLink {
-                            EventManageView(selection: $selectedEventIDs)
+                        .buttonStyle(.plain)
+                        Button {
+                            focusedField = nil
+                            showEvent = true
                         } label: {
                             HStack {
                                 Label("イベント", systemImage: "flag")
@@ -152,9 +171,13 @@ struct CreateView: View {
                                         .fixedSize()
                                         .foregroundStyle(.secondary)
                                 }
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
                             }
                             .lineLimit(1)
                         }
+                        .buttonStyle(.plain)
                     }
                     .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                     Section {
@@ -179,6 +202,12 @@ struct CreateView: View {
                             .lineLimit(3...6)
                             .focused($focusedField, equals: .memo)
                     }
+                }
+                .navigationDestination(isPresented: $showWho) {
+                    WhoManageView(selection: $selectedWhoID)
+                }
+                .navigationDestination(isPresented: $showEvent) {
+                    EventManageView(selection: $selectedEventIDs)
                 }
                 .listSectionSpacing(.compact)
                 .scrollDismissesKeyboard(.interactively)
@@ -241,6 +270,11 @@ struct CreateView: View {
             let data = uiImage?.jpegData(compressionQuality: 1) ?? Data()
             mainImage = try? shrinkAndComp(data, px: screenWidthPx(scale: scale, pt: screenWidthPt))
             thumbImage = try? shrinkAndComp(data)
+        }
+        .onChange(of: focusedField) {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                isEditing = (focusedField != nil)
+            }
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { newWidthPt in
             screenWidthPt = newWidthPt
