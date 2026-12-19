@@ -142,6 +142,7 @@ struct CreateView: View {
                                 .accessibilityLabel("フレーム色")
                             HStack {
                                 Label("フレーム色", systemImage: "paintpalette")
+                                    .foregroundStyle(.primary)
                                 Spacer()
                                 Circle().fill(frameColor)
                                     .frame(width: 28, height: 28)
@@ -150,6 +151,7 @@ struct CreateView: View {
                                     }
                             }
                             .background(Color(uiColor: .secondarySystemGroupedBackground))
+                            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                             .onGeometryChange(for: CGSize.self) { $0.size } action: { colorLabelSize = $0 }
