@@ -121,16 +121,16 @@ struct CreateView: View {
                             displayedComponents: [.date]
                         )
                         HStack {
-                            NavigationLink("イベント") { EventManageView(selection: $selectedEventIDs) }
-                            Spacer()
-                            Text("\(selectedEvents.count)件選択中")
-                        }
-                        HStack {
                             NavigationLink("誰に") {
                                 WhoManageView(selection: $selectedWhoID)
                             }
                             Spacer()
                             Text(selectedWho?.name ?? "未選択")
+                        }
+                        HStack {
+                            NavigationLink("イベント") { EventManageView(selection: $selectedEventIDs) }
+                            Spacer()
+                            Text("\(selectedEvents.count)件選択中")
                         }
                         // ColorPicker は色見本の部分しかタップできない(contentShape も効かない)。
                         // そこで本物を行全体に拡大して下に置き、見た目の行で覆っている。
