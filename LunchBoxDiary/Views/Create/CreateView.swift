@@ -50,6 +50,15 @@ struct CreateView: View {
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
     }
+    private var selectedEventsSummary: String {
+        let names = selectedEvents.map(\.name).sorted()
+        guard let first = names.first else { return "未選択" }
+        if names.count == 1 {
+            return first
+        } else {
+            return "\(first) 他\(names.count - 1)件"
+        }
+    }
     @State private var selectedWhoID: UUID?
     @Query private var whos: [Who]
     private var selectedWho: Who? {
@@ -129,7 +138,9 @@ struct CreateView: View {
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 Text(selectedWho?.name ?? "未選択")
+                                    .foregroundStyle(.secondary)
                             }
+                            .lineLimit(1)
                         }
                         NavigationLink {
                             EventManageView(selection: $selectedEventIDs)
@@ -138,8 +149,10 @@ struct CreateView: View {
                                 Label("イベント", systemImage: "flag")
                                     .foregroundStyle(.primary)
                                 Spacer()
-                                Text("\(selectedEvents.count)件選択中")
+                                Text(selectedEventsSummary)
+                                    .foregroundStyle(.secondary)
                             }
+                            .lineLimit(1)
                         }
                     }
                     .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
