@@ -28,6 +28,7 @@ struct FrameView: View {
             }
         }
         .frame(width: frameWidth, height: frameHeight, alignment: .topLeading)
+        .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
     }
 }
 
