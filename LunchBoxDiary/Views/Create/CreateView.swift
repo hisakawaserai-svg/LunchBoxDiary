@@ -117,24 +117,32 @@ struct CreateView: View {
                         }
                     }
                     Section {
-                        DatePicker(
-                            "日付",
-                            selection: $date,
-                            displayedComponents: [.date]
-                        )
-                        HStack {
-                            NavigationLink("誰に") {
-                                WhoManageView(selection: $selectedWhoID)
-                            }
-                            Spacer()
-                            Text(selectedWho?.name ?? "未選択")
+                        DatePicker(selection: $date, displayedComponents: [.date]) {
+                            Label("日付", systemImage: "calendar")
+                                .foregroundStyle(.primary)
                         }
-                        HStack {
-                            NavigationLink("イベント") { EventManageView(selection: $selectedEventIDs) }
-                            Spacer()
-                            Text("\(selectedEvents.count)件選択中")
+                        NavigationLink {
+                            WhoManageView(selection: $selectedWhoID)
+                        } label: {
+                            HStack {
+                                Label("誰に", systemImage: "person")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(selectedWho?.name ?? "未選択")
+                            }
+                        }
+                        NavigationLink {
+                            EventManageView(selection: $selectedEventIDs)
+                        } label: {
+                            HStack {
+                                Label("イベント", systemImage: "flag")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text("\(selectedEvents.count)件選択中")
+                            }
                         }
                     }
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                     Section {
                         // ColorPicker は色見本の部分しかタップできない(contentShape も効かない)。
                         // そこで本物を行全体に拡大して下に置き、見た目の行で覆っている。
