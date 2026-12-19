@@ -42,6 +42,8 @@ struct CreateView: View {
     @State private var scrolledTheme: FrameTheme?
     @State private var frameTheme: FrameTheme
     @State private var showPhotoSheet: Bool = false
+    @State private var colorLabelSize: CGSize = .zero
+    @State private var pickerSize: CGSize = .zero
     
     @State private var selectedEventIDs: Set<UUID>
     @Query private var events: [Event]
@@ -62,6 +64,17 @@ struct CreateView: View {
                 .foregroundColor(.red)
         }
     }
+    
+    private var pickerScale: CGSize {
+        guard pickerSize.width > 0, pickerSize.height > 0 else {
+            return CGSize(width: 1, height: 1)
+        }
+        return CGSize(
+            width: colorLabelSize.width / pickerSize.width,
+            height: colorLabelSize.height / pickerSize.height
+        )
+    }
+    
     private var titleCount: Int { validChar(title) }
     
     @State private var uiImage: UIImage?
@@ -119,7 +132,28 @@ struct CreateView: View {
                             Spacer()
                             Text(selectedWho?.name ?? "未選択")
                         }
-                        ColorPicker("フレーム色", selection: $frameColor, supportsOpacity: false)
+                        // ColorPicker は色見本の部分しかタップできない(contentShape も効かない)。
+                        // そこで本物を行全体に拡大して下に置き、見た目の行で覆っている。
+                        ZStack {
+                            ColorPicker("", selection: $frameColor, supportsOpacity: false)
+                                .labelsHidden()
+                                .onGeometryChange(for: CGSize.self) { $0.size } action: { pickerSize = $0 }
+                                .scaleEffect(x: pickerScale.width, y: pickerScale.height)
+                                .accessibilityLabel("フレーム色")
+                            HStack {
+                                Label("フレーム色", systemImage: "paintpalette")
+                                Spacer()
+                                Circle().fill(frameColor)
+                                    .frame(width: 28, height: 28)
+                                    .overlay {
+                                        Circle().stroke(.secondary)
+                                    }
+                            }
+                            .background(Color(uiColor: .secondarySystemGroupedBackground))
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                            .onGeometryChange(for: CGSize.self) { $0.size } action: { colorLabelSize = $0 }
+                        }
                         TextField("メモ", text: $memo, axis: .vertical)
                             .textFieldStyle(.roundedBorder)
                             .lineLimit(3...6)
