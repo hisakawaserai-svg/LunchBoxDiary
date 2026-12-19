@@ -154,6 +154,7 @@ struct CreateView: View {
                                     .foregroundStyle(.tertiary)
                             }
                             .lineLimit(1)
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                         Button {
@@ -176,6 +177,7 @@ struct CreateView: View {
                                     .foregroundStyle(.tertiary)
                             }
                             .lineLimit(1)
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                     }
