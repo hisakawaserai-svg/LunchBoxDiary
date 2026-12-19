@@ -9,12 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CreateView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
-    
-    @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
-    @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
-    
+    private var lunch: LunchBox?
     init(lunch: LunchBox? = nil, createDate: Date? = nil) {
         self.lunch = lunch
 
@@ -30,23 +25,32 @@ struct CreateView: View {
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
     }
-    private var lunch: LunchBox?
-    
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
+
+    @Query private var events: [Event]
+    @Query private var whos: [Who]
+
     @State private var title: String
-    @State private var mainImage: Data?
-    @State private var thumbImage: Data?
     @State private var date: Date
     @State private var memo: String
+    @State private var selectedWhoID: UUID?
+    @State private var selectedEventIDs: Set<UUID>
     @State private var frameColor: Color
-    
-    @State private var scrolledTheme: FrameTheme?
     @State private var frameTheme: FrameTheme
+    @State private var scrolledTheme: FrameTheme?
+    @State private var uiImage: UIImage?
+    @State private var mainImage: Data?
+    @State private var thumbImage: Data?
+
+    @State private var issues: [ValidationIssue] = []
     @State private var showPhotoSheet: Bool = false
+    @State private var screenWidthPt: CGFloat = 0   // 写真の縮小に使う、画面の幅(pt)
     @State private var colorLabelSize: CGSize = .zero
     @State private var pickerSize: CGSize = .zero
-    
-    @State private var selectedEventIDs: Set<UUID>
-    @Query private var events: [Event]
+
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
     }
@@ -59,21 +63,10 @@ struct CreateView: View {
             return "\(first) 他\(names.count - 1)件"
         }
     }
-    @State private var selectedWhoID: UUID?
-    @Query private var whos: [Who]
     private var selectedWho: Who? {
         whos.first { $0.id == selectedWhoID }
     }
-    
-    @State private var issues: [ValidationIssue] = []
-    @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
-        if issues.contains(validation) {
-            Text(validation.message)
-                .font(.caption)
-                .foregroundColor(.red)
-        }
-    }
-    
+    private var titleCount: Int { validChar(title) }
     private var pickerScale: CGSize {
         guard pickerSize.width > 0, pickerSize.height > 0 else {
             return CGSize(width: 1, height: 1)
@@ -83,11 +76,15 @@ struct CreateView: View {
             height: colorLabelSize.height / pickerSize.height
         )
     }
-    
-    private var titleCount: Int { validChar(title) }
-    
-    @State private var uiImage: UIImage?
-    
+
+    @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
+        if issues.contains(validation) {
+            Text(validation.message)
+                .font(.caption)
+                .foregroundColor(.red)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack {
