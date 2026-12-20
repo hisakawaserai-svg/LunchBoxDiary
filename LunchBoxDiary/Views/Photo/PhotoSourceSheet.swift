@@ -150,7 +150,7 @@ struct PhotoSourceSheet: View {
                 guard let data = image.jpegData(compressionQuality: 1) else { photoAlert = .image(.loadFailed); return }
                 applyImage(data)
             }) {
-                CameraPicker { image in
+                CameraView { image in
                     capturedImage = image
                 }
                 .ignoresSafeArea()
