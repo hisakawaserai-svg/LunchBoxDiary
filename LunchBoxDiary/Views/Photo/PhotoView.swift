@@ -14,7 +14,7 @@ struct PhotoView: View {
     @Environment(\.photoIssue) private var photoIssue
     
     var width: CGFloat = frameWidth
-    var height: CGFloat = 176
+    var height: CGFloat = photoHeight
     var radius: RectangleCornerRadii = .init(topLeading: 24, topTrailing: 24)
     
     var body: some View {

@@ -9,6 +9,7 @@ import SwiftUI
 
 let frameWidth: CGFloat = 326
 let frameHeight: CGFloat = 256
+let photoHeight: CGFloat = 176
 
 struct FrameView: View {
     let theme: FrameTheme
