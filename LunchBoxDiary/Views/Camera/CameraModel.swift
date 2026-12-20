@@ -48,14 +48,18 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
         isConfigured = true
     }
 
-    func capture() {
+    func capture(isFlashOn: Bool) {
         queue.async {
             let angle = self.rotationCoordinator?.videoRotationAngleForHorizonLevelCapture ?? 90
             if let connection = self.output.connection(with: .video),
                connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle   // 持ち方に合った角度で撮る
             }
-            self.output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+            let settings = AVCapturePhotoSettings()
+            if self.output.supportedFlashModes.contains(.on) {
+                settings.flashMode = isFlashOn ? .on : .off
+            }
+            self.output.capturePhoto(with: settings, delegate: self)
         }
     }
 

@@ -153,7 +153,6 @@ struct PhotoSourceSheet: View {
                 CameraView { image in
                     capturedImage = image
                 }
-                .ignoresSafeArea()
             }
             .alert(photoAlert?.title ?? "", isPresented: isPhotoAlertShown, presenting: photoAlert) { alert in
                 if case .cameraDenied = alert {

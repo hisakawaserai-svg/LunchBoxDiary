@@ -14,6 +14,7 @@ struct CameraView: View {
     @State private var camera = CameraModel()
     @State private var capturedImage: UIImage?   // 撮った写真(nilなら、まだ撮っていない)
     @State private var isLandscape = false       // スマホを、横に持っているか
+    @State private var isFlashOn = false
 
     var body: some View {
         GeometryReader { geo in
@@ -23,6 +24,7 @@ struct CameraView: View {
             let h = photoIsLandscape ? w * 3 / 4 : w * 4 / 3
 
             VStack(spacing: 0) {
+                topBar
                 Spacer(minLength: 0)
 
                 // 映像(または撮った写真)と枠は、同じ四角の中に置く
@@ -69,6 +71,34 @@ struct CameraView: View {
             else if orientation.isPortrait { isLandscape = false }
         }
     }
+    
+    // 上のバー: フラッシュ / 枠の表示(撮影後は、場所だけ残して隠す)
+    private var topBar: some View {
+        HStack {
+            Button { isFlashOn.toggle() } label: {
+                Image(systemName: isFlashOn ? "bolt.fill" : "bolt.slash.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("フラッシュ")
+            .accessibilityValue(isFlashOn ? "オン" : "オフ")
+
+            Spacer()
+
+            Menu {
+                Button("フレームのみ") { }
+                Button("フレーム+ミニ表示") { }
+                Button("ガイドなし") { }
+            } label: {
+                Image(systemName: "viewfinder")
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("枠の表示")
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .opacity(capturedImage == nil ? 1 : 0)
+        .accessibilityHidden(capturedImage != nil)
+    }
 
     // 撮影前: キャンセル / シャッター
     private var shutterButtons: some View {
@@ -79,7 +109,7 @@ struct CameraView: View {
 
             Spacer()
 
-            Button { camera.capture() } label: {
+            Button { camera.capture(isFlashOn: isFlashOn) } label: {
                 Circle()
                     .strokeBorder(.white, lineWidth: 4)
                     .background(Circle().fill(.white).padding(6))
