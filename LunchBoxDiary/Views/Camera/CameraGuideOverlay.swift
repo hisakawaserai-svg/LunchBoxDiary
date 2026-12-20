@@ -10,6 +10,7 @@ import SwiftUI
 struct CameraGuideOverlay: View {
     var isGuide: Bool
     var isLandscape = false   // 撮る前に、スマホを横に持っているか
+    var animated = true
 
     var body: some View {
         ZStack {
@@ -18,7 +19,7 @@ struct CameraGuideOverlay: View {
             guide(landscape: true)
                 .opacity(isLandscape ? 1 : 0)
         }
-        .animation(.smooth, value: isLandscape)
+        .animation(animated ? .smooth : nil, value: isLandscape)
         .allowsHitTesting(false)
     }
         

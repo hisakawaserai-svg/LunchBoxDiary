@@ -39,7 +39,7 @@ struct CameraView: View {
                     } else {
                         CameraPreview(session: camera.session)
                     }
-                    CameraGuideOverlay(isGuide: showGuide, isLandscape: capturedImage == nil && isLandscape)
+                    CameraGuideOverlay(isGuide: showGuide, isLandscape: capturedImage == nil && isLandscape, animated: capturedImage == nil)
                 }
                 .frame(width: w, height: h)
                 .clipped()
