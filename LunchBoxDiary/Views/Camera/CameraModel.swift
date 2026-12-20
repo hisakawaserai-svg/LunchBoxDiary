@@ -50,6 +50,10 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
 
     func capture(isFlashOn: Bool) {
         queue.async {
+            // カメラとつながっていなければ、何もしない(シミュレータや、準備中の対策)
+            guard let connection = self.output.connection(with: .video),
+                    connection.isActive, connection.isEnabled else { return }
+
             let angle = self.rotationCoordinator?.videoRotationAngleForHorizonLevelCapture ?? 90
             if let connection = self.output.connection(with: .video),
                connection.isVideoRotationAngleSupported(angle) {
