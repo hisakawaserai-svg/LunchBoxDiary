@@ -15,6 +15,7 @@ struct CameraView: View {
     @State private var capturedImage: UIImage?   // 撮った写真(nilなら、まだ撮っていない)
     @State private var isLandscape = false       // スマホを、横に持っているか
     @State private var isFlashOn = false
+    @State private var showGuide = true
 
     var body: some View {
         GeometryReader { geo in
@@ -25,6 +26,8 @@ struct CameraView: View {
 
             VStack(spacing: 0) {
                 topBar
+                    .frame(height: 44)
+                
                 Spacer(minLength: 0)
 
                 // 映像(または撮った写真)と枠は、同じ四角の中に置く
@@ -36,23 +39,28 @@ struct CameraView: View {
                     } else {
                         CameraPreview(session: camera.session)
                     }
-                    CameraGuideOverlay(isLandscape: capturedImage == nil && isLandscape)
+                    CameraGuideOverlay(isGuide: showGuide, isLandscape: capturedImage == nil && isLandscape)
                 }
                 .frame(width: w, height: h)
                 .clipped()
                 .animation(.easeInOut(duration: 0.25), value: photoIsLandscape)
 
                 Spacer(minLength: 0)
-
-                if let capturedImage {
-                    reviewButtons(image: capturedImage)
-                } else {
-                    shutterButtons
+                
+                Group {
+                    if let capturedImage {
+                        reviewButtons(image: capturedImage)
+                    } else {
+                        shutterButtons
+                    }
                 }
+                .padding(.bottom, 24)
+                .frame(height: 96, alignment: .bottom)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.black)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onAppear {
             camera.onCapture = { image in
                 capturedImage = image
@@ -81,18 +89,22 @@ struct CameraView: View {
             }
             .accessibilityLabel("フラッシュ")
             .accessibilityValue(isFlashOn ? "オン" : "オフ")
-
+            
             Spacer()
-
-            Menu {
-                Button("フレームのみ") { }
-                Button("フレーム+ミニ表示") { }
-                Button("ガイドなし") { }
-            } label: {
+            
+            Button { showGuide.toggle() } label: {
                 Image(systemName: "viewfinder")
                     .frame(width: 44, height: 44)
+                    .overlay {
+                        if !showGuide {
+                            Capsule()
+                                .frame(width: 28, height: 1.5)
+                                .rotationEffect(.degrees(45))
+                        }
+                    }
             }
             .accessibilityLabel("枠の表示")
+            .accessibilityValue(showGuide ? "オン" : "オフ")
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 12)
@@ -102,13 +114,8 @@ struct CameraView: View {
 
     // 撮影前: キャンセル / シャッター
     private var shutterButtons: some View {
-        HStack {
-            Button("キャンセル") { dismiss() }
-                .foregroundStyle(.white)
-                .frame(minWidth: 80, minHeight: 44, alignment: .leading)
-
-            Spacer()
-
+        ZStack {
+            // シャッター、常に中央に配置
             Button { camera.capture(isFlashOn: isFlashOn) } label: {
                 Circle()
                     .strokeBorder(.white, lineWidth: 4)
@@ -117,12 +124,15 @@ struct CameraView: View {
             }
             .accessibilityLabel("撮影")
 
-            Spacer()
-
-            Color.clear.frame(width: 80, height: 44)
+            // キャンセル
+            HStack {
+                Button("キャンセル") { dismiss() }
+                    .foregroundStyle(.white)
+                    .frame(minHeight: 44)
+                Spacer()
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 24)
     }
 
     // 撮影後: 撮り直す / 写真を使用
@@ -142,7 +152,5 @@ struct CameraView: View {
             .frame(minHeight: 44)
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 24)
-        .frame(height: 96)
     }
 }
