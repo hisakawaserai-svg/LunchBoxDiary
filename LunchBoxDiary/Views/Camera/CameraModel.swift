@@ -17,6 +17,7 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
     private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
 
     var onCapture: (@MainActor (UIImage) -> Void)?    // 撮れたら呼ぶ
+    var onFailure: (@MainActor () -> Void)?           // カメラを準備できなかったら呼ぶ
 
     func start() {
         queue.async {
@@ -40,7 +41,11 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input),
-              session.canAddOutput(output) else { return }
+              session.canAddOutput(output) else {
+            let callback = onFailure
+            Task { @MainActor in callback?() }
+            return
+        }
 
         session.addInput(input)
         session.addOutput(output)

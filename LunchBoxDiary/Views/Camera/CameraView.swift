@@ -16,6 +16,7 @@ struct CameraView: View {
     @State private var isLandscape = false       // スマホを、横に持っているか
     @State private var isFlashOn = false
     @State private var showGuide = true
+    @State private var showUnavailable = false
 
     var body: some View {
         GeometryReader { geo in
@@ -61,10 +62,16 @@ struct CameraView: View {
             .background(.black)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .alert("カメラを使えません", isPresented: $showUnavailable) {
+            Button("閉じる") { dismiss() }
+        } message: {
+            Text("この端末では、カメラを起動できませんでした")
+        }
         .onAppear {
             camera.onCapture = { image in
                 capturedImage = image
             }
+            camera.onFailure = { showUnavailable = true }
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
             isLandscape = UIDevice.current.orientation.isLandscape
             camera.start()
