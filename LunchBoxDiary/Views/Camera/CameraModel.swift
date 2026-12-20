@@ -55,8 +55,7 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
                     connection.isActive, connection.isEnabled else { return }
 
             let angle = self.rotationCoordinator?.videoRotationAngleForHorizonLevelCapture ?? 90
-            if let connection = self.output.connection(with: .video),
-               connection.isVideoRotationAngleSupported(angle) {
+            if connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle   // 持ち方に合った角度で撮る
             }
             let settings = AVCapturePhotoSettings()

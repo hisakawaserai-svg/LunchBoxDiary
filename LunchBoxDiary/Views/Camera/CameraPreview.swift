@@ -9,7 +9,7 @@ import SwiftUI
 import AVFoundation
 
 struct CameraPreview: UIViewRepresentable {
-    let session: AVCaptureSession   // カメラの土台(手順2で作る)
+    let session: AVCaptureSession // カメラ本体(CameraModel が持つ)
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
