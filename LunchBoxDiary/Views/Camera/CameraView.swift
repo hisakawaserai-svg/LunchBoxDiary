@@ -109,6 +109,7 @@ struct CameraView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 12)
         .opacity(capturedImage == nil ? 1 : 0)
+        .allowsHitTesting(capturedImage == nil)
         .accessibilityHidden(capturedImage != nil)
     }
 
