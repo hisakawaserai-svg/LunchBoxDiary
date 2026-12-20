@@ -13,6 +13,8 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
     private let output = AVCapturePhotoOutput()      // 撮影の出口
     private let queue = DispatchQueue(label: "CameraModel.session")  // 裏の作業場
     private var isConfigured = false
+    // 持ち方から正しい角度を教えてくれる部品
+    private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
 
     var onCapture: (@MainActor (UIImage) -> Void)?    // 撮れたら呼ぶ
 
@@ -42,14 +44,16 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate, @u
 
         session.addInput(input)
         session.addOutput(output)
+        rotationCoordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
         isConfigured = true
     }
 
     func capture() {
         queue.async {
+            let angle = self.rotationCoordinator?.videoRotationAngleForHorizonLevelCapture ?? 90
             if let connection = self.output.connection(with: .video),
-               connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90   // 縦向きで撮る
+               connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle   // 持ち方に合った角度で撮る
             }
             self.output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
         }
