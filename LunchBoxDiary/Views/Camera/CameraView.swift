@@ -13,10 +13,14 @@ struct CameraView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var camera = CameraModel()
     @State private var capturedImage: UIImage?   // 撮った写真(nilなら、まだ撮っていない)
+    @State private var isLandscape = false       // スマホを、横に持っているか
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            // 撮った後は写真の向き、撮る前は持ち方で、四角を縦長・横長に切り替える
+            let photoIsLandscape = capturedImage.map { $0.size.width > $0.size.height } ?? false
+            let h = photoIsLandscape ? w * 3 / 4 : w * 4 / 3
 
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -30,10 +34,11 @@ struct CameraView: View {
                     } else {
                         CameraPreview(session: camera.session)
                     }
-                    CameraGuideOverlay()
+                    CameraGuideOverlay(isLandscape: capturedImage == nil && isLandscape)
                 }
-                .frame(width: w, height: w * 4 / 3)
+                .frame(width: w, height: h)
                 .clipped()
+                .animation(.easeInOut(duration: 0.25), value: photoIsLandscape)
 
                 Spacer(minLength: 0)
 
@@ -50,9 +55,19 @@ struct CameraView: View {
             camera.onCapture = { image in
                 capturedImage = image
             }
+            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            isLandscape = UIDevice.current.orientation.isLandscape
             camera.start()
         }
-        .onDisappear { camera.stop() }
+        .onDisappear {
+            UIDevice.current.endGeneratingDeviceOrientationNotifications()
+            camera.stop()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+            let orientation = UIDevice.current.orientation
+            if orientation.isLandscape { isLandscape = true }
+            else if orientation.isPortrait { isLandscape = false }
+        }
     }
 
     // 撮影前: キャンセル / シャッター
