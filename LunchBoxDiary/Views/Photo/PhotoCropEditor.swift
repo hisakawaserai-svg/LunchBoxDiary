@@ -51,20 +51,21 @@ struct PhotoCropEditor: View {
         .interactiveDismissDisabled()
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .cancellationAction) {
                 Button("キャンセル") { dismiss() }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .principal) {
+                Button("リセット") { draft = PhotoCrop() }
+                .disabled(draft == PhotoCrop())
+            }
+            ToolbarItem(placement: .confirmationAction) {
                 Button("完了") {
                     crop = draft
                     if let onDone { onDone() } else { dismiss() }
                 }
             }
-            ToolbarItem(placement: .bottomBar) {
-                Button("リセット") { draft = PhotoCrop() }
-                    .disabled(draft == PhotoCrop())
-            }
         }
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
     private func dragGesture(band: CGSize) -> some Gesture {
