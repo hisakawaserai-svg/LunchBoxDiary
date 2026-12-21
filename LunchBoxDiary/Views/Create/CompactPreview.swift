@@ -12,13 +12,15 @@ struct CompactPreview: View {
     let image: UIImage?
     let title: String?
     let date: Date
+    
+    var crop: PhotoCrop = PhotoCrop()
 
     var body: some View {
         HStack(spacing: 12) {
             // 左：サムネイル
             Group {
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    CroppedImage(image: image, crop: crop, width: 56, height: 56)
                 } else {
                     ZStack {
                         Rectangle().fill(Color(hex: "#E3DBD3") ?? .gray)

@@ -99,7 +99,7 @@ struct CreateView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     Button { focusedField = nil } label: {
-                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date)
+                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date, crop: crop)
                             .padding(.horizontal, 16)
                     }
                     .buttonStyle(.plain)

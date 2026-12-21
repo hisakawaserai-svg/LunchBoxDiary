@@ -18,7 +18,7 @@ struct LunchMiniCard: View {
     }
     
     var body: some View {
-        MiniCardView(color: Color(hex: lunch.frame.color) ?? .pink, image: uiImage, label: label)
+        MiniCardView(color: Color(hex: lunch.frame.color) ?? .pink, image: uiImage, label: label, crop: lunch.crop)
             .task(id: lunch.thumbnail) { uiImage = UIImage(data: lunch.thumbnail) }
     }
 }
