@@ -45,11 +45,24 @@ struct PhotoCropEditor: View {
             .clipped()
             .contentShape(.rect)
             .gesture(dragGesture(band: band).simultaneously(with: magnifyGesture(band: band)))
+            .onChange(of: draft.zoom) {
+                draft = draft.clamped(imageSize: image.size, in: band)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            Slider(
+                value: $draft.zoom, in: 1...5, step: 0.1,
+                label: { Text("拡大の倍率調整") },
+                minimumValueLabel: { Image(systemName: "square").font(.caption) },
+                maximumValueLabel: { Image(systemName: "square").font(.title2) },
+            )
+            .padding(.horizontal)
+            .padding(.vertical, 12)
+            .environment(\.colorScheme, .dark)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationBarBackButtonHidden()
         .interactiveDismissDisabled()
-        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("キャンセル") { dismiss() }
