@@ -12,6 +12,9 @@ struct MonthCalendarView: View {
     @Binding var displayedMonth: Date
     let lunchesByDay: [Date: [LunchBox]]
     
+    @State private var selectedLunch: LunchBox?
+    @State private var createCell: DayCell?
+    
     let calendar = Calendar.app
     let columns = Array(repeatElement(GridItem(.flexible(), spacing: 0), count: 7))
     
@@ -44,7 +47,9 @@ struct MonthCalendarView: View {
                     ScrollView {
                         LazyVGrid(columns: columns) {
                             ForEach(monthGroup.cells, id: \.self) { cell in
-                                DayCellView(cell: cell, lunchesByDay: lunchesByDay)
+                                DayCellView(cell: cell, lunchesByDay: lunchesByDay,
+                                            onSelect: { selectedLunch = $0 },
+                                            onCreate: { createCell = $0 })
                             }
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
@@ -55,6 +60,12 @@ struct MonthCalendarView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
+        .fullScreenCover(item: $createCell) { cell in
+            CreateView(createDate: cell.date)
+        }
+        .sheet(item: $selectedLunch) { lunch in
+            DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
+        }
     }
 }
 
@@ -62,11 +73,9 @@ struct MonthCalendarView: View {
 
 struct DayCellView: View {
     @State var cell: DayCell
-    @State var selectedLunch: LunchBox?
-    
-    @State private var createCell: DayCell?
-    
     let lunchesByDay: [Date: [LunchBox]]
+    let onSelect: (LunchBox) -> Void
+    let onCreate: (DayCell) -> Void
     let calendar = Calendar.app
     
     var firstLunch: LunchBox? {
@@ -84,9 +93,9 @@ struct DayCellView: View {
             Button {
                 guard cell.date != nil else { return }
                 if let firstLunch {
-                    selectedLunch = firstLunch
+                    onSelect(firstLunch)
                 } else {
-                    createCell = cell
+                    onCreate(cell)
                 }
             } label: {
                 VStack(spacing: 0) {
@@ -119,7 +128,7 @@ struct DayCellView: View {
                 .contextMenu {
                     if cell.date != nil {
                         Button {
-                            createCell = cell
+                            onCreate(cell)
                         } label: {
                             Label("この日に記録を作成", systemImage: "plus")
                         }
@@ -129,12 +138,6 @@ struct DayCellView: View {
             .buttonStyle(DayCellButtonStyle())
         }
         .frame(height: 84, alignment: .top)
-        .fullScreenCover(item: $createCell) { cell in
-            CreateView(createDate: cell.date)
-        }
-        .sheet(item: $selectedLunch) { lunch in
-            DetailView(lunches: lunchesByDay.values.flatMap { $0 }, startID: lunch.id)
-        }
     }
 }
 
