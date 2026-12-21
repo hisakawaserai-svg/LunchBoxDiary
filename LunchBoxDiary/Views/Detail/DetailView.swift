@@ -74,6 +74,7 @@ struct DetailView: View {
             }
         }
         .environment(\.canRotatePhoto, false)
+        .environment(\.photoCrop, .constant(currentLunch?.crop ?? PhotoCrop()))
     }
 }
 

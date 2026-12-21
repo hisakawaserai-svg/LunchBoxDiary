@@ -1,0 +1,109 @@
+//
+//  PhotoCropEditor.swift
+//  LunchBoxDiary
+//
+//  Created by h S. on 2026/12/21.
+//
+
+import SwiftUI
+
+/// 写真を動かして、枠に映す場所と大きさを決める画面
+struct PhotoCropEditor: View {
+    let image: UIImage
+    @Binding var crop: PhotoCrop
+    
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var draft: PhotoCrop            // 操作中の値(完了を押すまで、本物には入れない)
+    @State private var dragStart: PhotoCrop?
+    @State private var zoomStart: Double?
+
+    var onDone: (() -> Void)?
+
+    init(image: UIImage, crop: Binding<PhotoCrop>, onDone: (() -> Void)? = nil) {
+        self.image = image
+        _crop = crop
+        _draft = State(initialValue: crop.wrappedValue)
+        self.onDone = onDone
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let band = CGSize(width: geo.size.width, height: geo.size.width * photoHeight / frameWidth)
+            let origin = CGPoint(x: 0, y: (geo.size.height - band.height) / 2)
+            let rect = draft.imageRect(imageSize: image.size, in: band)
+
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: image)
+                    .resizable()
+                    .frame(width: rect.width, height: rect.height)
+                    .position(x: origin.x + rect.midX, y: origin.y + rect.midY)
+
+                CameraGuideOverlay(isGuide: true)
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+            .contentShape(.rect)
+            .gesture(dragGesture(band: band).simultaneously(with: magnifyGesture(band: band)))
+        }
+        .background(Color.black.ignoresSafeArea())
+        .navigationBarBackButtonHidden()
+        .interactiveDismissDisabled()
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("キャンセル") { dismiss() }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("完了") {
+                    crop = draft
+                    if let onDone { onDone() } else { dismiss() }
+                }
+            }
+            ToolbarItem(placement: .bottomBar) {
+                Button("リセット") { draft = PhotoCrop() }
+                    .disabled(draft == PhotoCrop())
+            }
+        }
+    }
+
+    private func dragGesture(band: CGSize) -> some Gesture {
+        DragGesture()
+            .onChanged { value in
+                let start = dragStart ?? draft
+                dragStart = start
+                let size = draft.imageRect(imageSize: image.size, in: band).size
+                guard size.width > 0, size.height > 0 else { return }
+                // 指と同じ向きに写真が動く = 映す中心は、逆向きに動く
+                draft.x = start.x - value.translation.width / size.width
+                draft.y = start.y - value.translation.height / size.height
+                draft = draft.clamped(imageSize: image.size, in: band)
+            }
+            .onEnded { _ in dragStart = nil }
+    }
+
+    private func magnifyGesture(band: CGSize) -> some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let start = zoomStart ?? draft.zoom
+                zoomStart = start
+                draft.zoom = start * value.magnification
+                draft = draft.clamped(imageSize: image.size, in: band)
+            }
+            .onEnded { _ in zoomStart = nil }
+    }
+}
+
+#Preview {
+    @Previewable @State var crop = PhotoCrop()
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 1200), format: format).image { context in
+        UIColor.systemOrange.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 450, height: 1200))
+        UIColor.systemBlue.setFill()
+        context.fill(CGRect(x: 0, y: 400, width: 900, height: 400))
+        context.fill(CGRect(x: 450, y: 0, width: 450, height: 1200))
+    }
+    return NavigationStack { PhotoCropEditor(image: image, crop: $crop) }
+}

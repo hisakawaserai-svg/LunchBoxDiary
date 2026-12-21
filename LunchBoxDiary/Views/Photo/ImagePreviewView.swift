@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ImagePreviewView: View {
     @Environment(\.canRotatePhoto) private var canRotatePhoto
+    @Environment(\.photoCrop) private var photoCrop
     @Environment(\.dismiss) private var dismiss
     @Binding var image: UIImage?
     
@@ -25,8 +26,16 @@ struct ImagePreviewView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: { Image(systemName: "xmark") }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 if canRotatePhoto {
+                    if let image {
+                        NavigationLink {
+                            PhotoCropEditor(image: image, crop: photoCrop, onDone: { dismiss() })
+                        } label: {
+                            Image(systemName: "crop")
+                                .accessibilityLabel("位置を調整")
+                        }
+                    }
                     Button {
                         image = image?.rotatedClockwise90()
                     } label: {

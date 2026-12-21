@@ -12,4 +12,5 @@ extension EnvironmentValues {
     // PhotoSourceSheetを表示する用
     @Entry var addPhotoAction: (() -> Void)? = nil
     @Entry var photoIssue: ValidationIssue? = nil
+    @Entry var photoCrop: Binding<PhotoCrop> = .constant(PhotoCrop())
 }
