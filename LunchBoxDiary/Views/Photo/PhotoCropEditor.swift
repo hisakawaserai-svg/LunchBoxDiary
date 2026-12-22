@@ -17,6 +17,7 @@ struct PhotoCropEditor: View {
     @State private var draft: PhotoCrop            // 操作中の値(完了を押すまで、本物には入れない)
     @State private var dragStart: PhotoCrop?
     @State private var zoomStart: Double?
+    @State private var showDiscardAlert: Bool = false
 
     var onDone: (() -> Void)?
 
@@ -66,11 +67,19 @@ struct PhotoCropEditor: View {
             .environment(\.colorScheme, .dark)
         }
         .background(Color.black.ignoresSafeArea())
+        .alert("変更を破棄しますか？", isPresented: $showDiscardAlert) {
+            Button("変更を破棄", role: .destructive) { dismiss() }
+            Button("編集を続ける", role: .cancel) { }
+        } message: {
+            Text("調整した位置と倍率は、元に戻ります。")
+        }
         .navigationBarBackButtonHidden()
         .interactiveDismissDisabled()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("キャンセル") { dismiss() }
+                Button("キャンセル") {
+                    if draft == crop { dismiss() } else { showDiscardAlert = true }
+                }
             }
             ToolbarItem(placement: .principal) {
                 Button("リセット") { draft = PhotoCrop() }
