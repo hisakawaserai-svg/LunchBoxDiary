@@ -53,14 +53,10 @@ struct PhotoMiniMap: View {
         hideTask?.cancel()
         
         hideTask = Task {
-            do {
-                withAnimation(.easeIn(duration: 0.1)) { isVisible = true }
-                
-                try? await Task.sleep(for: .seconds(1.5))
-                guard !Task.isCancelled else { return }
-                
-                withAnimation(.easeOut(duration: 0.6)) { isVisible = false }
-            }
+            withAnimation(.easeIn(duration: 0.1)) { isVisible = true }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.6)) { isVisible = false }
         }
     }
     
@@ -94,6 +90,9 @@ struct PhotoMiniMap: View {
             .opacity(isVisible ? 1 : 0)
             .onChange(of: crop) {
                 transparentTask()
+            }
+            .onDisappear {
+                hideTask?.cancel()
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
