@@ -38,6 +38,7 @@ struct ImagePreviewView: View {
                     }
                     Button {
                         image = image?.rotatedClockwise90()
+                        photoCrop.wrappedValue = photoCrop.wrappedValue.rotatedClockwise()
                     } label: {
                         Image(systemName: "rotate.right")
                     }

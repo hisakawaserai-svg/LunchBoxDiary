@@ -272,7 +272,6 @@ struct CreateView: View {
             .background(Color(.systemGroupedBackground).ignoresSafeArea(edges: .top))
         }
         .onChange(of: uiImage) {
-            crop = PhotoCrop()
             let data = uiImage?.jpegData(compressionQuality: 1) ?? Data()
             mainImage = try? shrinkAndComp(data, px: screenWidthPx(scale: scale, pt: screenWidthPt))
             thumbImage = try? shrinkAndComp(data)
@@ -286,7 +285,13 @@ struct CreateView: View {
             screenWidthPt = newWidthPt
         }
         .sheet(isPresented: $showPhotoSheet) {
-            PhotoSourceSheet(uiImage: $uiImage, screenWidthPt: screenWidthPt)
+            PhotoSourceSheet(
+                uiImage: Binding(
+                    get: { uiImage },
+                    set: { uiImage = $0; crop = PhotoCrop() }
+                ),
+                screenWidthPt: screenWidthPt
+            )
                 .presentationDetents([.height(220)])
         }
         .environment(\.canRotatePhoto, true)

@@ -48,4 +48,12 @@ struct PhotoCrop: Codable, Equatable {
         result.y = min(max(result.y, halfH), 1 - halfH)
         return result
     }
+    
+    /// 時計回りに90度、中心位置を回転させる
+    func rotatedClockwise() -> PhotoCrop {
+        let x = 1 - self.y
+        let y = self.x
+        
+        return PhotoCrop(x: x, y: y, zoom: self.zoom)
+    }
 }
