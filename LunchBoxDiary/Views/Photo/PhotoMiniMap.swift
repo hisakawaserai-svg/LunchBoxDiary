@@ -51,7 +51,7 @@ struct PhotoMiniMap: View {
         Image(uiImage: image)
             .resizable()
             .frame(width: mapSize.width, height: mapSize.height)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            // 黒いマスク
             .overlay {
                 Path { path in
                     path.addRoundedRect(
@@ -60,17 +60,19 @@ struct PhotoMiniMap: View {
                     )
                     path.addRect(windowInMap)
                 }
-                .fill(.black.opacity(0.35), style: FillStyle(eoFill: true))
+                .fill(.black.opacity(0.5), style: FillStyle(eoFill: true))
             }
+            // 枠（ハイライト）
             .overlay {
                 Rectangle()
                     .stroke(.white, lineWidth: 1.5)
                     .frame(width: windowInMap.width, height: windowInMap.height)
                     .position(x: windowInMap.midX, y: windowInMap.midY)
             }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(.primary, lineWidth: 1)
+                    .strokeBorder(.white.opacity(0.85), lineWidth: 1.5)
             }
     }
 }
