@@ -18,6 +18,7 @@ struct PhotoCropEditor: View {
     @State private var dragStart: PhotoCrop?
     @State private var zoomStart: Double?
     @State private var showDiscardAlert: Bool = false
+    @State private var baseline: PhotoCrop
 
     var onDone: (() -> Void)?
 
@@ -26,6 +27,7 @@ struct PhotoCropEditor: View {
         _crop = crop
         _draft = State(initialValue: crop.wrappedValue)
         self.onDone = onDone
+        _baseline = State(initialValue: crop.wrappedValue)
     }
 
     var body: some View {
@@ -48,6 +50,10 @@ struct PhotoCropEditor: View {
             .gesture(dragGesture(band: band).simultaneously(with: magnifyGesture(band: band)))
             .onChange(of: draft.zoom) {
                 draft = draft.clamped(imageSize: image.size, in: band)
+            }
+            .onAppear {
+                draft = draft.clamped(imageSize: image.size, in: band)
+                baseline = draft
             }
             .overlay(alignment: .topLeading) {
                 PhotoMiniMap(image: image, crop: draft, band: band)
@@ -81,7 +87,7 @@ struct PhotoCropEditor: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("キャンセル") {
-                    if draft == crop { dismiss() } else { showDiscardAlert = true }
+                    if draft == baseline { dismiss() } else { showDiscardAlert = true }
                 }
             }
             ToolbarItem(placement: .principal) {
