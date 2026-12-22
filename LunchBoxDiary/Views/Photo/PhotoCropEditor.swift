@@ -48,6 +48,11 @@ struct PhotoCropEditor: View {
             .onChange(of: draft.zoom) {
                 draft = draft.clamped(imageSize: image.size, in: band)
             }
+            .overlay(alignment: .topLeading) {
+                PhotoMiniMap(image: image, crop: draft, band: band)
+                    .foregroundStyle(.white)
+                    .padding()
+            }
         }
         .safeAreaInset(edge: .bottom) {
             Slider(
