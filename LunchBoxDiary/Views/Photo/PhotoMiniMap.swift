@@ -95,5 +95,7 @@ struct PhotoMiniMap: View {
             .onChange(of: crop) {
                 transparentTask()
             }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
