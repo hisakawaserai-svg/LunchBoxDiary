@@ -12,8 +12,10 @@ struct PhotoMiniMap: View {
     let crop: PhotoCrop
     let band: CGSize
     
-    private let longSide: CGFloat = 90
+    @State private var isVisible = false
+    @State private var hideTask: Task<Void, Never>?
     
+    private let longSide: CGFloat = 90
     /// PhotoMiniMapのサイズ（pt）
     private var mapSize: CGSize {
         let rate = longSide / max(image.size.width, image.size.height)
@@ -47,6 +49,21 @@ struct PhotoMiniMap: View {
         )
     }
     
+    private func transparentTask() {
+        hideTask?.cancel()
+        
+        hideTask = Task {
+            do {
+                withAnimation(.easeIn(duration: 0.1)) { isVisible = true }
+                
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled else { return }
+                
+                withAnimation(.easeOut(duration: 0.6)) { isVisible = false }
+            }
+        }
+    }
+    
     var body: some View {
         Image(uiImage: image)
             .resizable()
@@ -73,6 +90,10 @@ struct PhotoMiniMap: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(.white.opacity(0.85), lineWidth: 1.5)
+            }
+            .opacity(isVisible ? 1 : 0)
+            .onChange(of: crop) {
+                transparentTask()
             }
     }
 }
