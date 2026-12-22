@@ -21,7 +21,11 @@ final class LunchBox {
     var events: [Event]?
     var who: Who?
     var frame: Frame
-    var crop = PhotoCrop()
+    var crop: PhotoCrop {   // 使う側に見せる形
+        get { storedCrop ?? PhotoCrop() }
+        set { storedCrop = newValue }
+    }
+    private var storedCrop: PhotoCrop?  // 保存する本体
     
     init(id: UUID = UUID(), title: String?, image: Data, thumbnail: Data, date: Date, memo: String?, events: [Event]?, who: Who?, frame: Frame, crop: PhotoCrop = PhotoCrop()) {
         self.id = id
