@@ -65,6 +65,9 @@ struct PhotoCropEditor: View {
             .padding(.horizontal)
             .padding(.vertical, 12)
             .environment(\.colorScheme, .dark)
+            .accessibilityValue(
+                "現在の倍率：\(Double(draft.zoom).formatted(.number.precision(.fractionLength(1)).rounded(rule: .towardZero)))"
+            )
         }
         .background(Color.black.ignoresSafeArea())
         .alert("変更を破棄しますか？", isPresented: $showDiscardAlert) {
