@@ -24,6 +24,7 @@ struct CreateView: View {
         _selectedEventIDs = State(initialValue: Set(lunch?.events?.map(\.id) ?? []))
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
+        _crop = State(initialValue: lunch?.crop ?? PhotoCrop())
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -44,6 +45,7 @@ struct CreateView: View {
     @State private var uiImage: UIImage?
     @State private var mainImage: Data?
     @State private var thumbImage: Data?
+    @State private var crop: PhotoCrop
 
     @State private var issues: [ValidationIssue] = []
     @State private var showPhotoSheet: Bool = false
@@ -97,7 +99,7 @@ struct CreateView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     Button { focusedField = nil } label: {
-                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date)
+                        CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date, crop: crop)
                             .padding(.horizontal, 16)
                     }
                     .buttonStyle(.plain)
@@ -257,8 +259,9 @@ struct CreateView: View {
                                     lunch.who = selectedWho
                                     lunch.frame.theme = frameTheme
                                     lunch.frame.color = frameColor.hexString
+                                    lunch.crop = crop
                                 } else {
-                                    modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString)))
+                                    modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString), crop: crop))
                                 }
                                 dismiss()
                             }
@@ -282,12 +285,19 @@ struct CreateView: View {
             screenWidthPt = newWidthPt
         }
         .sheet(isPresented: $showPhotoSheet) {
-            PhotoSourceSheet(uiImage: $uiImage, screenWidthPt: screenWidthPt)
+            PhotoSourceSheet(
+                uiImage: Binding(
+                    get: { uiImage },
+                    set: { uiImage = $0; crop = PhotoCrop() }
+                ),
+                screenWidthPt: screenWidthPt
+            )
                 .presentationDetents([.height(220)])
         }
         .environment(\.canRotatePhoto, true)
         .environment(\.addPhotoAction, { showPhotoSheet = true })
         .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)
+        .environment(\.photoCrop, $crop)
     }
 }
 

@@ -12,6 +12,8 @@ struct MiniCardView: View {
     let image: UIImage?
     var label: Int? = nil
     
+    var crop: PhotoCrop = PhotoCrop()
+    
     var body: some View {
         VStack(spacing: 0) {
             if let label {
@@ -21,9 +23,7 @@ struct MiniCardView: View {
             }
             Group {
                 if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
+                    CroppedImage(image: image, crop: crop, width: 44, height: 42)
                 } else {
                     Rectangle().fill(Color(hex: "#E3DBD3") ?? .gray)
                 }

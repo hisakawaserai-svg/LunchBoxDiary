@@ -45,6 +45,7 @@ struct DetailView: View {
                         ForEach(lunchBoxes) { lunch in
                             DetailPageView(lunch: lunch)
                                 .containerRelativeFrame(.horizontal)
+                                .environment(\.photoCrop, .constant(lunch.crop))
                         }
                     }
                     .scrollTargetLayout()

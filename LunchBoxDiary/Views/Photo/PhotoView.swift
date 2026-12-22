@@ -12,6 +12,7 @@ struct PhotoView: View {
     
     @Environment(\.addPhotoAction) private var addPhotoAction
     @Environment(\.photoIssue) private var photoIssue
+    @Environment(\.photoCrop) private var photoCrop
     
     var width: CGFloat = frameWidth
     var height: CGFloat = photoHeight
@@ -20,10 +21,7 @@ struct PhotoView: View {
     var body: some View {
         if let image {
             PhotoLink(image: $image) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: width, height: height, alignment: .center)
+                CroppedImage(image: image, crop: photoCrop.wrappedValue, width: width, height: height)
                     .clipShape(.rect(cornerRadii: radius))
             }
         } else {
