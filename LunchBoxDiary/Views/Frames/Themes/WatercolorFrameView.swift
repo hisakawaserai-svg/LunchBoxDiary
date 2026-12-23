@@ -15,7 +15,7 @@ struct WatercolorFrameView: View {
     let title: String?
     let date: Date
     
-    private var light: Color { color.mix(with: .white, by: 0.9) }
+    private var light: Color { FrameTheme.watercolor.baseColor(for: color) }
     private let dots: [Dot] = [
         Dot(x: 16, y: 20, radius: 36, colorType: .main),
         Dot(x: 70, y: -2, radius: 22, colorType: .plus),
@@ -34,7 +34,7 @@ struct WatercolorFrameView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(light)
+                .fill(FrameTheme.watercolor.background(for: color))
             PhotoView(image: $image)
             Rectangle()
                 .fill(.white)

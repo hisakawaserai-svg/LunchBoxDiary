@@ -15,12 +15,12 @@ struct StripeFrameView: View {
     let title: String?
     let date: Date
     
-    private var paper: Color { color.mix(with: .white, by: 0.5) }
+    private var paper: Color { FrameTheme.stripe.baseColor(for: color) }
     
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(paper)
+                .fill(FrameTheme.stripe.background(for: color))
             PhotoView(image: $image)
             
             // 写真と紙の境目の白い線

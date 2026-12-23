@@ -83,4 +83,25 @@ extension Color {
             return self
         }
     }
+    
+    /// フレームの背景に使うグラデーションを返す
+    func softGradient(
+        lightBy: Double = 0.4,
+        deepBy:  Double = 0.08,
+        midAt:   Double = 0.8,
+        tilt:    Double = 0.1,
+        strength: Double = 1
+    ) -> LinearGradient {
+        let light = self.mix(with: .white, by: lightBy * strength)
+        let deep = self.mix(with: .black, by: deepBy * strength)
+        return LinearGradient(
+            stops: [
+                .init(color: light, location: 0),
+                .init(color: self, location: midAt),
+                .init(color: deep, location: 1),
+            ],
+            startPoint: UnitPoint(x: 0.5 - tilt, y: 0),
+            endPoint: UnitPoint(x: 0.5 + tilt, y: 1)
+        )
+    }
 }

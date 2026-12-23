@@ -363,7 +363,7 @@ erDiagram
 - 色: 呼ぶ側が `Color` に直して渡す(保存済みの記録なら `Color(hex: frame.color) ?? .gray`)。`colorA`(白と 0.78)、`colorB`(白と 0.5)、`colorC`(黒と 0.45)は、置いてあるが、今は使っていない(`garland` は、自分の View の中で、必要な割合を `mix(with:by:)` で作っている)
 - 拡縮は、別(`open-issues.md`)
 
-**`DefFrameView`(def。飾りなしの単色)**
+**`DefFrameView`(def。飾りなし。背景はゆるいグラデーション)**
 
 - 2026-11-24 に、星をすべて外した。`StarFrameView` から名前を変えた。星の版は、コミット 25bc61b までの履歴に残る
 - 入力: `color`、`image`(`@Binding`)、`title`(`String?`)、`date`。326×256 に固定した `ZStack(alignment: .topLeading)`

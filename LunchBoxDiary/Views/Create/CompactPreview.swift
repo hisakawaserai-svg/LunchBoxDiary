@@ -12,8 +12,10 @@ struct CompactPreview: View {
     let image: UIImage?
     let title: String?
     let date: Date
+    let theme: FrameTheme
     
     var crop: PhotoCrop = PhotoCrop()
+    private var bgColor: Color { theme.baseColor(for: color) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -45,10 +47,10 @@ struct CompactPreview: View {
                     .font(.headline)
                     .lineLimit(1)
             }
-            .foregroundStyle(color.textColor)
+            .foregroundStyle(bgColor.textColor)
             Spacer(minLength: 0)
         }
         .padding(8)
-        .background(color, in: RoundedRectangle(cornerRadius: 20))
+        .background(theme.background(for: color, strength: 0.5), in: RoundedRectangle(cornerRadius: 20))
     }
 }

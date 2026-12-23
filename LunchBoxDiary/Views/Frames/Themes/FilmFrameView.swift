@@ -17,9 +17,7 @@ struct FilmFrameView: View {
     let title: String?
     let date: Date
 
-    // 色は、選んだ1色から作る(キャンバスの light / deep)
     private var light: Color { color.mix(with: .white, by: 0.4) }
-    private var deep: Color { color.mix(with: .black, by: 0.14) }
     /// フィルムの帯と、写真の黒枠の色
     private var ink: Color { Color(hex: "#3A2E2E") ?? .black }
 
@@ -27,15 +25,7 @@ struct FilmFrameView: View {
         ZStack(alignment: .topLeading) {
             // 背景(ほぼ縦のグラデーション)
             RoundedRectangle(cornerRadius: 24)
-                .fill(LinearGradient(
-                    stops: [
-                        .init(color: light, location: 0),
-                        .init(color: color, location: 0.6),
-                        .init(color: deep, location: 1),
-                    ],
-                    startPoint: UnitPoint(x: 0.4, y: 0),
-                    endPoint: UnitPoint(x: 0.6, y: 1)
-                ))
+                .fill(FrameTheme.film.background(for: color))
 
             // 飾り(左右の帯と、上下の目印の線)。ひとつの層にまとめて、同じ濃さをかける
             ZStack(alignment: .topLeading) {

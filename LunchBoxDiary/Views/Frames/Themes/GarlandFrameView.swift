@@ -17,9 +17,7 @@ struct GarlandFrameView: View {
     let title: String?
     let date: Date
 
-    // 色は、選んだ1色から作る(キャンバスの light / deep / b / c)
-    private var light: Color { color.mix(with: .white, by: 0.35) }
-    private var deep: Color { color.mix(with: .black, by: 0.12) }
+    // 色は、選んだ1色から作る(キャンバスの b / c)
     private var flagLight: Color { color.mix(with: .white, by: 0.5) }
     private var flagDark: Color { color.mix(with: .black, by: 0.3) }
 
@@ -40,15 +38,7 @@ struct GarlandFrameView: View {
         ZStack(alignment: .topLeading) {
             // 背景(斜めのグラデーション)
             RoundedRectangle(cornerRadius: 24)
-                .fill(LinearGradient(
-                    stops: [
-                        .init(color: light, location: 0),
-                        .init(color: color, location: 0.55),
-                        .init(color: deep, location: 1),
-                    ],
-                    startPoint: UnitPoint(x: 0.35, y: 0),
-                    endPoint: UnitPoint(x: 0.65, y: 1)
-                ))
+                .fill(FrameTheme.garland.background(for: color))
             PhotoView(image: $image)
 
             // 写真と紙の境目の白い線

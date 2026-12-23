@@ -22,7 +22,7 @@ struct StackedMiniCard: View {
             ForEach((0..<layers).reversed(), id: \.self) { i in
                 let step = CGFloat(i + 1) * 3
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(color.opacity(i == 0 ? 0.55 : 0.3))
+                    .fill(lunch.frame.theme.baseColor(for: color).opacity(i == 0 ? 0.55 : 0.3))
                     .frame(width: 52, height: 68)
                     .offset(x: step, y: -step) // 右上にずらす
             }
