@@ -13,7 +13,7 @@ nonisolated struct Frame: Codable {
 }
 
 nonisolated enum FrameTheme: String, Codable, CaseIterable {
-    /// 初期のテーマ。単色のシンプルな枠 → DefFrameView
+    /// 初期のテーマ。シンプルな枠 → DefFrameView
     case def
     /// ガーランド。旗の飾り。タイトルは左、日付は右 → GarlandFrameView
     case garland
