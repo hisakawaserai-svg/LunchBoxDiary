@@ -12,7 +12,7 @@ nonisolated struct Frame: Codable {
     var color: String
 }
 
-enum FrameTheme: String, Codable, CaseIterable {
+nonisolated enum FrameTheme: String, Codable, CaseIterable {
     /// 初期のテーマ。単色のシンプルな枠 → DefFrameView
     case def
     /// ガーランド。旗の飾り。タイトルは左、日付は右 → GarlandFrameView
@@ -23,7 +23,9 @@ enum FrameTheme: String, Codable, CaseIterable {
     case watercolor
     ///  ストライプ。上下の縁に縞模様の帯。タイトルは左、日付は右(筆記体) → StripeFrameView
     case stripe
-    
+}
+
+extension FrameTheme {
     /// テーマごとにグラデーション背景を定義
     func background(for color: Color, strength: Double = 1) -> AnyShapeStyle {
         switch self {
