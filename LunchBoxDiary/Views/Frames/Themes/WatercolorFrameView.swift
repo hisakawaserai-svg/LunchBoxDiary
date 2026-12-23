@@ -34,7 +34,7 @@ struct WatercolorFrameView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(light)
+                .fill(FrameTheme.watercolor.background(for: color))
             PhotoView(image: $image)
             Rectangle()
                 .fill(.white)

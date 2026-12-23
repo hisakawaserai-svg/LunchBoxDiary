@@ -16,7 +16,7 @@ struct DefFrameView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(color)
+                .fill(FrameTheme.def.background(for: color))
             PhotoView(image: $image)
             VStack(alignment: .leading, spacing: 3) {
                 Text(date.displayDate(.dot))

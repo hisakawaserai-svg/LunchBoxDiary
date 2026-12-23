@@ -20,7 +20,7 @@ struct StripeFrameView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 24)
-                .fill(paper)
+                .fill(FrameTheme.stripe.background(for: color))
             PhotoView(image: $image)
             
             // 写真と紙の境目の白い線
