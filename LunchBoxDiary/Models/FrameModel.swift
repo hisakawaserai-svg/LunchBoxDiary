@@ -25,20 +25,28 @@ enum FrameTheme: String, Codable, CaseIterable {
     case stripe
     
     /// テーマごとにグラデーション背景を定義
-    func background(for color: Color) -> AnyShapeStyle {
+    func background(for color: Color, strength: Double = 1) -> AnyShapeStyle {
         switch self {
         case .def:
-            return AnyShapeStyle(color.softGradient())
+            return AnyShapeStyle(color.softGradient(strength: strength))
         case .garland:
-            return AnyShapeStyle(color.softGradient(lightBy: 0.35, deepBy: 0.12, midAt: 0.55, tilt: 0.15))
+            return AnyShapeStyle(color.softGradient(lightBy: 0.35, deepBy: 0.12, midAt: 0.55, tilt: 0.15, strength: strength))
         case .film:
-            return AnyShapeStyle(color.softGradient(lightBy: 0.4, deepBy: 0.14, midAt: 0.6))
+            return AnyShapeStyle(color.softGradient(lightBy: 0.4, deepBy: 0.14, midAt: 0.6, strength: strength))
         case .watercolor:
-            let light = color.mix(with: .white, by: 0.9)
-            return AnyShapeStyle(light.softGradient())
+            let light = FrameTheme.watercolor.baseColor(for: color)
+            return AnyShapeStyle(light.softGradient(strength: strength))
         case .stripe:
-            let paper = color.mix(with: .white, by: 0.5)
-            return AnyShapeStyle(paper.softGradient())
+            let paper = FrameTheme.stripe.baseColor(for: color)
+            return AnyShapeStyle(paper.softGradient(strength: strength))
+        }
+    }
+    
+    func baseColor(for color: Color) -> Color {
+        switch self {
+        case .def, .garland, .film: return color
+        case .watercolor: return color.mix(with: .white, by: 0.9)
+        case .stripe: return color.mix(with: .white, by: 0.5)
         }
     }
 }

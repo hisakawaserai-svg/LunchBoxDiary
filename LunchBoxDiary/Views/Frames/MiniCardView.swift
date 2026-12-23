@@ -10,6 +10,7 @@ import SwiftUI
 struct MiniCardView: View {
     let color: Color
     let image: UIImage?
+    let theme: FrameTheme
     var label: Int? = nil
     
     var crop: PhotoCrop = PhotoCrop()
@@ -18,7 +19,7 @@ struct MiniCardView: View {
         VStack(spacing: 0) {
             if let label {
                 Text("\(label)")
-                    .foregroundStyle(color.textColor)
+                    .foregroundStyle(theme.baseColor(for: color).textColor)
                     .padding(.top, 3)
             }
             Group {
@@ -32,7 +33,7 @@ struct MiniCardView: View {
             .clipShape(.rect(cornerRadius: 6))
         }
         .frame(width: 52, height: 72, alignment: label == nil ? .center : .top)
-        .background(color, in: .rect(cornerRadius: 10))
+        .background(theme.background(for: color, strength: 0.5), in: .rect(cornerRadius: 10))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(.black.opacity(0.1), lineWidth: 0.5)
@@ -59,6 +60,6 @@ struct MiniCardView: View {
         return uiImage
     }()
     
-    MiniCardView(color: .white, image: img, label: 12)
-    MiniCardView(color: .black, image: img)
+    MiniCardView(color: .white, image: img, theme: .def, label: 12)
+    MiniCardView(color: .black, image: img, theme: .def)
 }

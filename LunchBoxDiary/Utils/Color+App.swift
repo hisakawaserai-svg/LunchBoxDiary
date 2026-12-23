@@ -89,10 +89,11 @@ extension Color {
         lightBy: Double = 0.4,
         deepBy:  Double = 0.08,
         midAt:   Double = 0.8,
-        tilt:    Double = 0.1
+        tilt:    Double = 0.1,
+        strength: Double = 1
     ) -> LinearGradient {
-        let light = self.mix(with: .white, by: lightBy)
-        let deep = self.mix(with: .black, by: deepBy)
+        let light = self.mix(with: .white, by: lightBy * strength)
+        let deep = self.mix(with: .black, by: deepBy * strength)
         return LinearGradient(
             stops: [
                 .init(color: light, location: 0),
