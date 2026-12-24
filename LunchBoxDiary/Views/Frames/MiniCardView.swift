@@ -19,6 +19,7 @@ struct MiniCardView: View {
         VStack(spacing: 0) {
             if let label {
                 Text("\(label)")
+                    .font(.subheadline)
                     .foregroundStyle(theme.baseColor(for: color).textColor)
                     .padding(.top, 3)
             }

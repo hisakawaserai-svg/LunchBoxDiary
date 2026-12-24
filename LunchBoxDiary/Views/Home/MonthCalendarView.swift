@@ -115,7 +115,7 @@ struct DayCellView: View {
                             }
                         } else { // その日に記録が一つもない場合、日付のみを表示
                             Text("\(day)")
-                                .font(.system(size: 15))
+                                .font(.subheadline)
                                 .foregroundStyle(isToday ? .white : .primary)
                                 .frame(width: 30, height: 30)
                                 .background(isToday ? Color.accentColor : .clear, in: .circle)
@@ -124,6 +124,7 @@ struct DayCellView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .frame(height: 72, alignment: .top)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .contentShape(.rect)
                 .contextMenu {
                     if cell.date != nil {
@@ -135,15 +136,25 @@ struct DayCellView: View {
                     }
                 }
             }
-            .buttonStyle(DayCellButtonStyle())
+            .buttonStyle(DayCellButtonStyle(hasLunch: firstLunch != nil))
+            .disabled(cell.date == nil)
         }
         .frame(height: 84, alignment: .top)
     }
 }
 
-/// 押している間だけ、マスの背景を薄く色づけして、押せたことが分かるようにする
+/// 押している間だけ、押せたことが分かる見た目にする(記録のない日は背景を薄く色づけ、記録のある日はカードを縮めて薄くする)
 private struct DayCellButtonStyle: ButtonStyle {
+    let hasLunch: Bool
+    
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.pressedBackground(configuration.isPressed)
+        if hasLunch {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? 0.8 : 1)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+        } else {
+            configuration.label.pressedBackground(configuration.isPressed)
+        }
     }
 }
