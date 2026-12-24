@@ -55,6 +55,7 @@ struct DetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 DayStripView(days: days, currentIndex: currentIndex, dayIndexByID: dayIndexByID, currentID: $currentID)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.vertical, 8)
                     .background(.bar)
             }

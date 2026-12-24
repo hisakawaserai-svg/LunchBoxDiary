@@ -13,6 +13,8 @@ struct DayStripView: View {
     let dayIndexByID: [UUID: Int]
     @Binding var currentID: UUID?
     
+    @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 16
+    
     var body: some View {
         GeometryReader { geo in
             ScrollViewReader { proxy in
@@ -58,6 +60,6 @@ struct DayStripView: View {
                 }
             }
         }
-        .frame(height: 100)
+        .frame(height: 87 + labelHeight)
     }
 }
