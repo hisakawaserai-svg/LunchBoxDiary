@@ -136,6 +136,7 @@ struct DayCellView: View {
                 }
             }
             .buttonStyle(DayCellButtonStyle())
+            .disabled(cell.date == nil)
         }
         .frame(height: 84, alignment: .top)
     }
