@@ -150,7 +150,7 @@ private struct DayCellButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         if hasLunch {
             configuration.label
-                .scaleEffect(configuration.isPressed ? 0.94 : 1)
+                .scaleEffect(configuration.isPressed ? 0.8 : 1)
                 .opacity(configuration.isPressed ? 0.7 : 1)
                 .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
         } else {
