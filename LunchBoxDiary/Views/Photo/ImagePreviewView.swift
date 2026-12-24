@@ -21,6 +21,7 @@ struct ImagePreviewView: View {
                     .scaledToFit()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.opacity(0.7).ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
