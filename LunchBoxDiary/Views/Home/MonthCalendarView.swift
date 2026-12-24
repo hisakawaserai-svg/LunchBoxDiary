@@ -115,7 +115,7 @@ struct DayCellView: View {
                             }
                         } else { // その日に記録が一つもない場合、日付のみを表示
                             Text("\(day)")
-                                .font(.system(size: 15))
+                                .font(.subheadline)
                                 .foregroundStyle(isToday ? .white : .primary)
                                 .frame(width: 30, height: 30)
                                 .background(isToday ? Color.accentColor : .clear, in: .circle)
@@ -124,6 +124,7 @@ struct DayCellView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .frame(height: 72, alignment: .top)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .contentShape(.rect)
                 .contextMenu {
                     if cell.date != nil {
