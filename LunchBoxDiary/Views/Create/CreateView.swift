@@ -54,6 +54,9 @@ struct CreateView: View {
     @State private var isEditing = false
     @State private var showWho = false
     @State private var showEvent = false
+    @State private var initial: Snapshot?
+    @State private var showSaveAlert = false
+    @State private var showIssueAlert = false
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -68,7 +71,42 @@ struct CreateView: View {
     }
     private var titleCount: Int { validChar(title) }
     private enum Field { case title, memo }
+    private var current: Snapshot {
+        Snapshot(title: title, memo: memo, date: date, whoID: selectedWhoID,
+                 eventIDs: selectedEventIDs, colorHex: frameColor.hexString,
+                 theme: frameTheme, crop: crop, mainImage: mainImage)
+    }
+    private var hasChanges: Bool { initial != nil && initial != current }
+    private var saveAlertTitle: String {
+        lunch == nil ? "保存しますか？" : "変更を保存しますか？"
+    }
     
+    private func save() {
+        let recordTitle = normalizedString(title)
+        let recordMemo = normalizedString(memo)
+        
+        issues = ValidationIssue.validate(title: recordTitle ?? "", mainImage: mainImage, thumbImage: thumbImage)
+        
+        if issues.isEmpty, let mainImage, let thumbImage {
+            if let lunch {
+                lunch.title = recordTitle
+                lunch.image = mainImage
+                lunch.thumbnail = thumbImage
+                lunch.date = date.startOfDay
+                lunch.memo = recordMemo
+                lunch.events = selectedEvents
+                lunch.who = selectedWho
+                lunch.frame.theme = frameTheme
+                lunch.frame.color = frameColor.hexString
+                lunch.crop = crop
+            } else {
+                modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString), crop: crop))
+            }
+            dismiss()
+        } else {
+            showIssueAlert = true
+        }
+    }
     @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
         if issues.contains(validation) {
             Text(validation.message)
@@ -234,38 +272,17 @@ struct CreateView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button { dismiss() } label: { Image(systemName: "xmark") }
-                            .accessibilityLabel("閉じる")
+                        Button {
+                            if hasChanges { showSaveAlert = true } else { dismiss() }
+                        } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("閉じる")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { showPhotoSheet = true } label: { Image(systemName: "camera") }
                             .accessibilityLabel(uiImage == nil ? "写真を追加" : "写真を変更")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("保存") {
-                            let recordTitle = normalizedString(title)
-                            let recordMemo = normalizedString(memo)
-                            
-                            issues = ValidationIssue.validate(title: recordTitle ?? "", mainImage: mainImage, thumbImage: thumbImage)
-                            
-                            if issues.isEmpty, let mainImage, let thumbImage {
-                                if let lunch {
-                                    lunch.title = recordTitle
-                                    lunch.image = mainImage
-                                    lunch.thumbnail = thumbImage
-                                    lunch.date = date.startOfDay
-                                    lunch.memo = recordMemo
-                                    lunch.events = selectedEvents
-                                    lunch.who = selectedWho
-                                    lunch.frame.theme = frameTheme
-                                    lunch.frame.color = frameColor.hexString
-                                    lunch.crop = crop
-                                } else {
-                                    modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString), crop: crop))
-                                }
-                                dismiss()
-                            }
-                        }
+                        Button("保存") { save() }
                     }
                 }
             }
@@ -294,11 +311,34 @@ struct CreateView: View {
             )
                 .presentationDetents([.height(220)])
         }
+        .onAppear { if initial == nil { initial = current } }
+        .alert(saveAlertTitle, isPresented: $showSaveAlert) {
+            Button("保存") { save() }
+            Button("破棄", role: .destructive) { dismiss() }
+            Button("編集を続ける", role: .cancel) {}
+        }
+        .alert("保存できません", isPresented: $showIssueAlert) {
+            Button("OK") {}
+        } message: {
+            Text(issues.map(\.message).joined(separator: "\n"))
+        }
         .environment(\.canRotatePhoto, true)
         .environment(\.addPhotoAction, { showPhotoSheet = true })
         .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)
         .environment(\.photoCrop, $crop)
     }
+}
+
+private struct Snapshot: Equatable {
+    var title: String
+    var memo: String
+    var date: Date
+    var whoID: UUID?
+    var eventIDs: Set<UUID>
+    var colorHex: String
+    var theme: FrameTheme
+    var crop: PhotoCrop
+    var mainImage: Data?
 }
 
 #Preview {
