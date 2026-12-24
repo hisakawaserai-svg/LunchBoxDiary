@@ -65,14 +65,29 @@ struct DetailView: View {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("閉じる")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("編集") {
-                        editingLunch = currentLunch
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("編集") { editingLunch = currentLunch }
+                    Menu {
+                        Button("この記録を削除", systemImage: "trash", role: .destructive) {
+                            isShowDeleteAlert = true
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
                     }
+                    .accessibilityLabel("その他")
                 }
             }
             .fullScreenCover(item: $editingLunch) { lunch in
                 CreateView(lunch: lunch)
+            }
+            .alert("この記録を削除しますか？", isPresented: $isShowDeleteAlert) {
+                Button("キャンセル", role: .cancel) {}
+                Button("削除", role: .destructive) {
+                    if let currentLunch { modelContext.delete(currentLunch) }
+                    dismiss()
+                }
+            } message: {
+                Text("この記録と写真はすべて削除され、復元できません。")
             }
         }
         .environment(\.canRotatePhoto, false)

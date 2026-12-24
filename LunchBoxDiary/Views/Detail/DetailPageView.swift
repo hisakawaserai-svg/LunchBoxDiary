@@ -15,8 +15,6 @@ struct DetailPageView: View {
     let lunch: LunchBox
     @State private var uiImage: UIImage?
     
-    @State private var isShowDeleteAlert: Bool = false
-    
     var body: some View {
         VStack {
             Form {
@@ -27,52 +25,41 @@ struct DetailPageView: View {
                         .listRowInsets(EdgeInsets())
                 }
                 Section {
-                    // イベント
-                    HStack {
-                        Text("イベント")
-                        Spacer()
-                        Text(lunch.eventNames.isEmpty ? "なし" : lunch.eventNames)
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    // 誰に
-                    HStack {
-                        Text("誰に")
-                        Spacer()
-                        Text(lunch.who?.name ?? "なし")
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    // メモ
-                    VStack(alignment: .leading) {
-                        Text("メモ")
-                        Text(lunch.memo ?? "なし")
-                            .foregroundColor(.secondary)
-                    }
+                    Text(lunch.title ?? defaultTitle)
                 }
                 Section {
-                    Button(role: .destructive) {
-                        isShowDeleteAlert = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "trash")
-                            Text("この記録を削除")
-                        }
+                    HStack {
+                        Label("日付", systemImage: "calendar")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(lunch.date.displayDate(.kanji))
+                            .foregroundStyle(.secondary)
                     }
+                    HStack {
+                        Label("誰に", systemImage: "person")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(lunch.who?.name ?? "なし")
+                            .foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1)
+                    .contentShape(.rect)
+                    HStack {
+                        Label("イベント", systemImage: "flag")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(lunch.eventNames.isEmpty ? "なし" : lunch.eventNames)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                Section("メモ") {
+                    Text(lunch.memo ?? "なし").foregroundStyle(.secondary)
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .background(Color(.systemGroupedBackground))
         .task(id: lunch.image) { uiImage = UIImage(data: lunch.image) }
-        .alert("この記録を削除しますか？", isPresented: $isShowDeleteAlert) {
-            Button("キャンセル", role: .cancel) {}
-            Button("削除", role: .destructive) {
-                modelContext.delete(lunch)
-                dismiss()
-            }
-        } message: {
-            Text("この記録と写真はすべて削除され、復元できません。")
-        }
     }
-    
 }
