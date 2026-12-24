@@ -135,16 +135,25 @@ struct DayCellView: View {
                     }
                 }
             }
-            .buttonStyle(DayCellButtonStyle())
+            .buttonStyle(DayCellButtonStyle(hasLunch: firstLunch != nil))
             .disabled(cell.date == nil)
         }
         .frame(height: 84, alignment: .top)
     }
 }
 
-/// 押している間だけ、マスの背景を薄く色づけして、押せたことが分かるようにする
+/// 押している間だけ、押せたことが分かる見た目にする(記録のない日は背景を薄く色づけ、記録のある日はカードを縮めて薄くする)
 private struct DayCellButtonStyle: ButtonStyle {
+    let hasLunch: Bool
+    
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.pressedBackground(configuration.isPressed)
+        if hasLunch {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? 0.94 : 1)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+        } else {
+            configuration.label.pressedBackground(configuration.isPressed)
+        }
     }
 }
