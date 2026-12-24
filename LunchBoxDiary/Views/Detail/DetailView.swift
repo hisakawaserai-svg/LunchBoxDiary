@@ -84,8 +84,17 @@ struct DetailView: View {
             .alert("この記録を削除しますか？", isPresented: $isShowDeleteAlert) {
                 Button("キャンセル", role: .cancel) {}
                 Button("削除", role: .destructive) {
-                    if let currentLunch { modelContext.delete(currentLunch) }
-                    dismiss()
+                    if let currentLunch {
+                        guard let index = lunchBoxes.firstIndex(where: {$0.id == currentID}) else { return }
+                        modelContext.delete(currentLunch)
+                        if lunchBoxes.indices.contains(index + 1) {
+                            currentID = lunchBoxes[index + 1].id
+                        } else if lunchBoxes.indices.contains(index - 1) {
+                            currentID = lunchBoxes[index - 1].id
+                        } else {
+                            dismiss()
+                        }
+                    }
                 }
             } message: {
                 Text("この記録と写真はすべて削除され、復元できません。")
