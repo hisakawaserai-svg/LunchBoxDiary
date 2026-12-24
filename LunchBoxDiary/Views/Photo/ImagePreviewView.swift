@@ -21,7 +21,7 @@ struct ImagePreviewView: View {
                     .scaledToFit()
             }
         }
-        .background(Color.black.opacity(0.7).ignoresSafeArea())
+        .transaction { $0.animation = nil }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: { Image(systemName: "xmark") }
