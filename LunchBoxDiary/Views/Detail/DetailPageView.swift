@@ -28,28 +28,26 @@ struct DetailPageView: View {
                     Text(lunch.title ?? defaultTitle)
                 }
                 Section {
-                    HStack {
-                        Label("日付", systemImage: "calendar")
-                            .foregroundStyle(.primary)
-                        Spacer()
+                    LabeledContent {
                         Text(lunch.date.displayDate(.kanji))
                             .foregroundStyle(.secondary)
-                    }
-                    HStack {
-                        Label("誰に", systemImage: "person")
+                    } label: {
+                        Label("日付", systemImage: "calendar")
                             .foregroundStyle(.primary)
-                        Spacer()
+                    }
+                    LabeledContent {
                         Text(lunch.who?.name ?? "なし")
                             .foregroundStyle(.secondary)
-                    }
-                    .lineLimit(1)
-                    .contentShape(.rect)
-                    HStack {
-                        Label("イベント", systemImage: "flag")
+                    } label: {
+                        Label("誰に", systemImage: "person")
                             .foregroundStyle(.primary)
-                        Spacer()
+                    }
+                    LabeledContent {
                         Text(lunch.eventNames.isEmpty ? "なし" : lunch.eventNames)
                             .foregroundStyle(.secondary)
+                    } label: {
+                        Label("イベント", systemImage: "flag")
+                            .foregroundStyle(.primary)
                     }
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
