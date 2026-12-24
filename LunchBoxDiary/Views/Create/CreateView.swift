@@ -77,6 +77,9 @@ struct CreateView: View {
                  theme: frameTheme, crop: crop, mainImage: mainImage)
     }
     private var hasChanges: Bool { initial != nil && initial != current }
+    private var saveAlertTitle: String {
+        lunch == nil ? "保存しますか？" : "変更を保存しますか？"
+    }
     
     private func save() {
         let recordTitle = normalizedString(title)
@@ -309,7 +312,7 @@ struct CreateView: View {
                 .presentationDetents([.height(220)])
         }
         .onAppear { if initial == nil { initial = current } }
-        .alert("変更を保存しますか？", isPresented: $showSaveAlert) {
+        .alert(saveAlertTitle, isPresented: $showSaveAlert) {
             Button("保存") { save() }
             Button("破棄", role: .destructive) { dismiss() }
             Button("編集を続ける", role: .cancel) {}
