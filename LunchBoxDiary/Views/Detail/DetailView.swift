@@ -10,12 +10,11 @@ import SwiftData
 
 struct DetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     
     let lunchBoxes: [LunchBox]
     private let days: [LunchDay]
     private let dayIndexByID: [UUID: Int]
-    @State private var currentID: UUID?
-    
     init(lunches: [LunchBox], startID: UUID) {
         self.days = lunches.getLunchDays()
         self.lunchBoxes = days.flatMap(\.lunches)
@@ -26,12 +25,13 @@ struct DetailView: View {
         )
         _currentID = State(initialValue: startID)
     }
-    
+    @State private var currentID: UUID?
+    @State private var isShowDeleteAlert = false
     @State private var editingLunch: LunchBox?
+    
     private var currentLunch: LunchBox? {
         lunchBoxes.first { $0.id == currentID }
     }
-    
     private var currentIndex: Int {
         guard let currentID else { return 0 }
         return dayIndexByID[currentID] ?? 0
