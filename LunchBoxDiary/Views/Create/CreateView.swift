@@ -56,6 +56,7 @@ struct CreateView: View {
     @State private var showEvent = false
     @State private var initial: Snapshot?
     @State private var showSaveAlert = false
+    @State private var showIssueAlert = false
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -99,6 +100,8 @@ struct CreateView: View {
                 modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString), crop: crop))
             }
             dismiss()
+        } else {
+            showIssueAlert = true
         }
     }
     @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
@@ -310,6 +313,11 @@ struct CreateView: View {
             Button("保存") { save() }
             Button("破棄", role: .destructive) { dismiss() }
             Button("編集を続ける", role: .cancel) {}
+        }
+        .alert("保存できません", isPresented: $showIssueAlert) {
+            Button("OK") {}
+        } message: {
+            Text(issues.map(\.message).joined(separator: "\n"))
         }
         .environment(\.canRotatePhoto, true)
         .environment(\.addPhotoAction, { showPhotoSheet = true })
