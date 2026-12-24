@@ -21,8 +21,6 @@ struct ImagePreviewView: View {
                     .scaledToFit()
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.opacity(0.7).ignoresSafeArea())
         .transaction { $0.animation = nil }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
