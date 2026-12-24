@@ -63,6 +63,7 @@ struct DetailView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("閉じる")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("編集") {
