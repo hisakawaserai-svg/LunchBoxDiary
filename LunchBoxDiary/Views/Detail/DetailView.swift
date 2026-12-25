@@ -83,14 +83,9 @@ struct DetailView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("編集") { editingLunch = currentLunch }
-                    Menu {
-                        Button("この記録を削除", systemImage: "trash", role: .destructive) {
-                            isShowDeleteAlert = true
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
+                    Button("この記録を削除", systemImage: "trash", role: .destructive) {
+                        isShowDeleteAlert = true
                     }
-                    .accessibilityLabel("その他")
                 }
             }
             .fullScreenCover(item: $editingLunch) { lunch in
