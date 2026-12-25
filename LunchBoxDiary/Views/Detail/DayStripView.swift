@@ -40,7 +40,7 @@ struct DayStripView: View {
                                     }
                                 }
                                 
-                                .padding(3).background(distance == 0 && day.lunches.count > 1 ? Color.white : Color.clear, in: .rect(cornerRadius: 10))
+                                .padding(3).background(distance == 0 && day.lunches.count > 1 ? Color(.tertiarySystemFill) : Color.clear, in: .rect(cornerRadius: 10))
                                 Text(isMonthStart ? "\(day.day.dateMonthDay)" : "\(day.day.dateDay)")
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(distance == 0 ? .primary : .secondary)
