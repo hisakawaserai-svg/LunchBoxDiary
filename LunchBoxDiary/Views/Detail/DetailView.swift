@@ -37,6 +37,21 @@ struct DetailView: View {
         return dayIndexByID[currentID] ?? 0
     }
     
+    /// 次に移動する記録idを返す
+    private func neighborID(of id: UUID?) -> UUID? {
+        guard let index = lunchBoxes.firstIndex(where: { $0.id == id }) else { return nil }
+        // 同じ日の場合は一つ前を優先する
+        if lunchBoxes.indices.contains(index - 1),
+            Calendar.app.isDate(lunchBoxes[index - 1].date, inSameDayAs: lunchBoxes[index].date) {
+            return lunchBoxes[index - 1].id
+        } else if lunchBoxes.indices.contains(index + 1) {
+            return lunchBoxes[index + 1].id     // 次の日の記録(index + 1)
+        } else if lunchBoxes.indices.contains(index - 1) {
+            return lunchBoxes[index - 1].id     // 前の日の記録(index - 1)
+        }
+        return nil
+    }
+    
     var body: some View {
         NavigationStack {
             VStack {
@@ -84,17 +99,14 @@ struct DetailView: View {
             .alert("この記録を削除しますか？", isPresented: $isShowDeleteAlert) {
                 Button("キャンセル", role: .cancel) {}
                 Button("削除", role: .destructive) {
-                    if let currentLunch {
-                        guard let index = lunchBoxes.firstIndex(where: {$0.id == currentID}) else { return }
-                        modelContext.delete(currentLunch)
-                        if lunchBoxes.indices.contains(index + 1) {
-                            currentID = lunchBoxes[index + 1].id
-                        } else if lunchBoxes.indices.contains(index - 1) {
-                            currentID = lunchBoxes[index - 1].id
-                        } else {
-                            dismiss()
+                    guard let currentLunch else { return }
+                    let next = neighborID(of: currentID)
+                    modelContext.delete(currentLunch)
+                    if let next {
+                        withAnimation(.smooth(duration: 0.3)) {
+                            currentID = next
                         }
-                    }
+                    } else { dismiss() }
                 }
             } message: {
                 Text("この記録と写真はすべて削除され、復元できません。")
