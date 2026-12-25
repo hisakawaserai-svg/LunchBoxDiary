@@ -13,6 +13,8 @@ struct DayStripView: View {
     let dayIndexByID: [UUID: Int]
     @Binding var currentID: UUID?
     
+    @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 16
+    
     var body: some View {
         GeometryReader { geo in
             ScrollViewReader { proxy in
@@ -38,7 +40,7 @@ struct DayStripView: View {
                                     }
                                 }
                                 
-                                .padding(3).background(distance == 0 && day.lunches.count > 1 ? Color.white : Color.clear, in: .rect(cornerRadius: 10))
+                                .padding(3).background(distance == 0 && day.lunches.count > 1 ? Color(.tertiarySystemFill) : Color.clear, in: .rect(cornerRadius: 10))
                                 Text(isMonthStart ? "\(day.day.dateMonthDay)" : "\(day.day.dateDay)")
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(distance == 0 ? .primary : .secondary)
@@ -58,6 +60,6 @@ struct DayStripView: View {
                 }
             }
         }
-        .frame(height: 100)
+        .frame(height: 87 + labelHeight)
     }
 }

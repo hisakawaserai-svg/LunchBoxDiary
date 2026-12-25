@@ -10,12 +10,11 @@ import SwiftData
 
 struct DetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     
     let lunchBoxes: [LunchBox]
     private let days: [LunchDay]
     private let dayIndexByID: [UUID: Int]
-    @State private var currentID: UUID?
-    
     init(lunches: [LunchBox], startID: UUID) {
         self.days = lunches.getLunchDays()
         self.lunchBoxes = days.flatMap(\.lunches)
@@ -26,15 +25,31 @@ struct DetailView: View {
         )
         _currentID = State(initialValue: startID)
     }
-    
+    @State private var currentID: UUID?
+    @State private var isShowDeleteAlert = false
     @State private var editingLunch: LunchBox?
+    
     private var currentLunch: LunchBox? {
         lunchBoxes.first { $0.id == currentID }
     }
-    
     private var currentIndex: Int {
         guard let currentID else { return 0 }
         return dayIndexByID[currentID] ?? 0
+    }
+    
+    /// 次に移動する記録idを返す
+    private func neighborID(of id: UUID?) -> UUID? {
+        guard let index = lunchBoxes.firstIndex(where: { $0.id == id }) else { return nil }
+        // 同じ日の場合は一つ前を優先する
+        if lunchBoxes.indices.contains(index - 1),
+            Calendar.app.isDate(lunchBoxes[index - 1].date, inSameDayAs: lunchBoxes[index].date) {
+            return lunchBoxes[index - 1].id
+        } else if lunchBoxes.indices.contains(index + 1) {
+            return lunchBoxes[index + 1].id     // 次の日の記録(index + 1)
+        } else if lunchBoxes.indices.contains(index - 1) {
+            return lunchBoxes[index - 1].id     // 前の日の記録(index - 1)
+        }
+        return nil
     }
     
     var body: some View {
@@ -55,6 +70,7 @@ struct DetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 DayStripView(days: days, currentIndex: currentIndex, dayIndexByID: dayIndexByID, currentID: $currentID)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.vertical, 8)
                     .background(.bar)
             }
@@ -63,15 +79,32 @@ struct DetailView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("閉じる")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("編集") {
-                        editingLunch = currentLunch
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("編集") { editingLunch = currentLunch }
+                    Button("この記録を削除", systemImage: "trash", role: .destructive) {
+                        isShowDeleteAlert = true
                     }
                 }
             }
             .fullScreenCover(item: $editingLunch) { lunch in
                 CreateView(lunch: lunch)
+            }
+            .alert("この記録を削除しますか？", isPresented: $isShowDeleteAlert) {
+                Button("キャンセル", role: .cancel) {}
+                Button("削除", role: .destructive) {
+                    guard let currentLunch else { return }
+                    let next = neighborID(of: currentID)
+                    modelContext.delete(currentLunch)
+                    if let next {
+                        withAnimation(.smooth(duration: 0.3)) {
+                            currentID = next
+                        }
+                    } else { dismiss() }
+                }
+            } message: {
+                Text("この記録と写真はすべて削除され、復元できません。")
             }
         }
         .environment(\.canRotatePhoto, false)
