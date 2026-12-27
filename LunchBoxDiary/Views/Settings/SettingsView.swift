@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @AppStorage(StorageKey.defaultFrameTheme) private var defaultTheme: FrameTheme = .def
     
     var body: some View {
@@ -49,6 +50,11 @@ struct SettingsView: View {
                     }
                     MailButtonView()
                         .contentShape(.rect)
+                    if let url = SupportInfo.reviewURL {
+                        ExternalLinkRow(text: "レビューを書く", iconName: "star") {
+                            openURL(url)
+                        }
+                    }
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
