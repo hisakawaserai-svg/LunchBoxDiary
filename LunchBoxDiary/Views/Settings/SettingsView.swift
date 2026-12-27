@@ -40,6 +40,17 @@ struct SettingsView: View {
                         }
                     }
                 }
+                
+                Section("サポート") {
+                    NavigationLink {
+                        // サポートブランチで作成予定
+                    } label: {
+                        Label("使い方", systemImage: "questionmark.circle")
+                    }
+                    MailButtonView()
+                        .contentShape(.rect)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
             .navigationTitle("設定")
             .toolbar {
@@ -49,4 +60,8 @@ struct SettingsView: View {
             }
         }
     }
+}
+
+#Preview {
+    SettingsView()
 }
