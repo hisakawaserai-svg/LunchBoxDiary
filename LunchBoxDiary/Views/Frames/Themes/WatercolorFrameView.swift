@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct WatercolorFrameView: View {
-    @AppStorage("decorationOpacity") private var decorationOpacity: Double = 0.7
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = defaultDecoOpacity
 
     let color: Color
     @Binding var image: UIImage?
