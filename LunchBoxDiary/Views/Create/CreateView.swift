@@ -19,8 +19,8 @@ struct CreateView: View {
         _date = State(initialValue: lunch?.date ?? createDate ?? Date())
         _memo = State(initialValue: lunch?.memo ?? "")
         _frameColor = State(initialValue: Color(hex: lunch?.frame.color ?? "#FF2D55") ?? .pink)
-        _frameTheme = State(initialValue: lunch?.frame.theme ?? .def)
-        _scrolledTheme = State(initialValue: lunch?.frame.theme ?? .def)
+        _frameTheme = State(initialValue: lunch?.frame.theme ?? defaultTheme)
+        _scrolledTheme = State(initialValue: lunch?.frame.theme ?? defaultTheme)
         _selectedEventIDs = State(initialValue: Set(lunch?.events?.map(\.id) ?? []))
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
@@ -57,6 +57,8 @@ struct CreateView: View {
     @State private var initial: Snapshot?
     @State private var showSaveAlert = false
     @State private var showIssueAlert = false
+    
+    private let defaultTheme: FrameTheme = FrameTheme(rawValue: UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? "") ?? .def
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
