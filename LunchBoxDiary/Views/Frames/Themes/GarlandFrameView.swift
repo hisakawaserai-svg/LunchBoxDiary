@@ -10,7 +10,7 @@ import SwiftUI
 /// 19 ガーランド。写真は上部いっぱい、その上に旗の飾りを重ねる。
 /// 数値は、デザインキャンバス(19)から読み取った(カード左上が原点、1pt = 1px)。
 struct GarlandFrameView: View {
-    @AppStorage("decorationOpacity") private var decorationOpacity: Double = 0.7
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = defaultDecoOpacity
 
     let color: Color
     @Binding var image: UIImage?

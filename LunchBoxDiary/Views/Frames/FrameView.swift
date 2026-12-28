@@ -10,6 +10,7 @@ import SwiftUI
 let frameWidth: CGFloat = 326
 let frameHeight: CGFloat = 256
 let photoHeight: CGFloat = 176
+let defaultDecoOpacity: Double = 0.7    // フレームにかぶる飾りの透明度
 
 struct FrameView: View {
     let theme: FrameTheme

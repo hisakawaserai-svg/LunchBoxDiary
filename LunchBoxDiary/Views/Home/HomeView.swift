@@ -60,9 +60,8 @@ struct HomeView: View {
                         .contentShape(.rect)            // 透明な部分もタップできるようにする
                 }
                 .accessibilityLabel("設定")
-                .sheet(isPresented: $showSetting) {
-                    // 仮。中身は設定ブランチで作成
-                    Text("設定")
+                .fullScreenCover(isPresented: $showSetting) {
+                    SettingsView()
                 }
                 Spacer()
                 Picker("表示", selection: $displayMode) {

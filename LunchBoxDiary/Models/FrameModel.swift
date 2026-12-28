@@ -26,6 +26,17 @@ nonisolated enum FrameTheme: String, Codable, CaseIterable {
 }
 
 extension FrameTheme {
+    /// テーマごとの名前
+    var displayName: String {
+        switch self {
+        case .def: "標準"
+        case .garland: "ガーランド"
+        case .film: "フィルム"
+        case .watercolor: "水彩"
+        case .stripe: "ストライプ"
+        }
+    }
+    
     /// テーマごとにグラデーション背景を定義
     func background(for color: Color, strength: Double = 1) -> AnyShapeStyle {
         switch self {
