@@ -89,9 +89,12 @@ struct WhoManageView: View {
                 }
             }
             .searchable(text: $searchName)
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle("誰に")
         .navigationBarTitleDisplayMode(.inline)
+        .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .vertical)
     }
 }
 
