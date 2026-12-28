@@ -55,6 +55,8 @@ struct DetailPageView: View {
                     Text(lunch.memo ?? "なし").foregroundStyle(.secondary)
                 }
             }
+            // 実機(iOS 27.3.1)で横スクロールの中の Form の左右の余白が消えるため、固定にする
+            .contentMargins(.horizontal, 20, for: .scrollContent)
         }
         .listSectionSpacing(.compact)
         .background(Color(.systemGroupedBackground))
