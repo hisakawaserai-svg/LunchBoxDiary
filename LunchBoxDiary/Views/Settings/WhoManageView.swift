@@ -44,8 +44,9 @@ struct WhoManageView: View {
             List {
                 Section {
                     ForEach(filteredWho) { who in
+                        let isOn = selection?.wrappedValue == who.id
                         Button {
-                            if selection?.wrappedValue == who.id {
+                            if isOn {
                                 selection?.wrappedValue = nil
                             } else {
                                 selection?.wrappedValue = who.id
@@ -54,15 +55,17 @@ struct WhoManageView: View {
                             HStack {
                                 Text(who.name)
                                 Spacer()
-                                if selection?.wrappedValue == who.id {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(.blue)
-                                }
+                                Image(systemName: "checkmark")
+                                    .opacity(isOn ? 1 : 0)
+                                    .foregroundStyle(.blue)
+                                    .frame(width: 18)
+                                    .accessibilityHidden(true)
                             }
-                            .contentShape(Rectangle())
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                         .deleteDisabled(selection != nil)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                     .onDelete{ offsets in
                         for index in offsets {
