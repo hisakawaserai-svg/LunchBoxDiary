@@ -72,6 +72,14 @@ struct WhoManageView: View {
                             modelContext.delete(filteredWho[index])
                         }
                     }
+                } header: {
+                    HStack {
+                        Text("登録済み(\(filteredWho.count)人)")
+                        Spacer()
+                        if selection != nil {
+                            Text(selection?.wrappedValue != nil ? "1人選択中" : "選択なし")
+                        }
+                    }
                 }
                 
                 if nameCheck == .ok {
