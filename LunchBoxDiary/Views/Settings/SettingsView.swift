@@ -12,6 +12,9 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(StorageKey.defaultFrameTheme) private var defaultTheme: FrameTheme = .def
     
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -66,6 +69,18 @@ struct SettingsView: View {
                     }
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                
+                Section("このアプリについて") {
+                    NavigationLink {
+                        // バージョンブランチで作成予定
+                    } label: {
+                        LabeledContent {
+                            Text("\(shortVersion) (\(version))")
+                        } label: {
+                            Label("バージョン", systemImage: "info.circle")
+                        }
+                    }
+                }
             }
             .navigationTitle("設定")
             .toolbar {
