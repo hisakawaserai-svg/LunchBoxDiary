@@ -42,6 +42,27 @@ struct WhoManageView: View {
     var body: some View {
         VStack {
             List {
+                if searchName == "" {
+                    VStack {
+                        Image(systemName: "person")
+                            .font(.title2)
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 56, height: 56)
+                            .background(.blue.opacity(0.12), in: .circle)
+                            .accessibilityHidden(true)
+                        
+                        Text("お弁当を渡す相手の名前を登録します。")
+                            .font(.footnote)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                
                 Section {
                     ForEach(filteredWho) { who in
                         let isOn = selection?.wrappedValue == who.id
