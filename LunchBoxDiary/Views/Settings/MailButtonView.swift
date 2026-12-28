@@ -12,17 +12,9 @@ struct MailButtonView: View {
     @State private var showMailErrorAlert: Bool = false
     
     var body: some View {
-        Button {
+        ExternalLinkRow(text: "お問い合わせ", iconName: "envelope") {
             openMail()
-        } label: {
-            Label {
-                Text("サポートメール")
-            } icon: {
-                Image(systemName: "envelope")
-                    .foregroundStyle(.tint)
-            }
         }
-        .buttonStyle(.plain)
         .alert("メールアプリを開けません", isPresented: $showMailErrorAlert) {
             Button("OK", role: .cancel) {}
         } message: {

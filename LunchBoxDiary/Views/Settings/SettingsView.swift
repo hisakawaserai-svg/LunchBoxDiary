@@ -49,7 +49,6 @@ struct SettingsView: View {
                         Label("使い方", systemImage: "questionmark.circle")
                     }
                     MailButtonView()
-                        .contentShape(.rect)
                     if let url = SupportInfo.reviewURL {
                         ExternalLinkRow(text: "レビューを書く", iconName: "star") {
                             openURL(url)
