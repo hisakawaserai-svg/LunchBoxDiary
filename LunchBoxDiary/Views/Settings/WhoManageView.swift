@@ -44,7 +44,6 @@ struct WhoManageView: View {
                 Button {
                     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
                     let check = NameCheckResult.checkName(trimmed, existing: whos.map(\.name))
-                
                     if check == .ok {
                         modelContext.insert(Who(name: trimmed))
                         isFocused = false
@@ -91,6 +90,8 @@ struct WhoManageView: View {
             }
             .searchable(text: $searchName)
         }
+        .navigationTitle("誰に")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
