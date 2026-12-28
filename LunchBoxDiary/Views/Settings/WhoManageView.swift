@@ -9,86 +9,86 @@ import SwiftUI
 import SwiftData
 
 struct WhoManageView: View {
-    @Environment(\.modelContext) private var modelContext
-    
+    let selection: Binding<UUID?>?
+    init(selection: Binding<UUID?>? = nil) { self.selection = selection }
     @Query(sort: \Who.name) private var whos: [Who]
+    
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismissSearch) private var dismissSearch
+    
+    @State private var searchName: String = ""
+    
     private var filteredWho: [Who] {
         if searchName == "" {
             return whos
         }
         return whos.filter { $0.name.localizedStandardContains(searchName) }
     }
+    private var trimmedName: String {
+        searchName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    private var nameCheck: NameCheckResult {
+        NameCheckResult.checkName(trimmedName, existing: whos.map(\.name))
+    }
     
-    @FocusState private var isFocused: Bool
-    @State private var name: String = ""
-    @State private var checkMessage: NameCheckResult?
-    
-    let selection: Binding<UUID?>?
-    init(selection: Binding<UUID?>? = nil) { self.selection = selection }
-    @State private var searchName: String = ""
+    private func addWho() {
+        let who = Who(name: trimmedName)
+        modelContext.insert(who)
+        if selection != nil { selection?.wrappedValue = who.id }
+        searchName = ""
+        dismissSearch()
+    }
     
     var body: some View {
         VStack {
-            Text("登録したい人を入力してください")
-            HStack {
-                VStack(alignment: .leading) {
-                    TextField("名前", text: $name)
-                        .padding()
-                        .textFieldStyle(.roundedBorder)
-                        .focused($isFocused)
-                    Text(checkMessage?.message ?? "")
-                        .font(.caption)
-                        .foregroundColor(.red)
-                        .padding(.leading)
-                }
-                Button {
-                    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let check = NameCheckResult.checkName(trimmed, existing: whos.map(\.name))
-                    if check == .ok {
-                        modelContext.insert(Who(name: trimmed))
-                        isFocused = false
-                        name = ""
-                        checkMessage = nil
-                    } else {
-                        checkMessage = (check)
-                    }
-                } label: {
-                    Image(systemName: "plus.circle")
-                        .font(.title)
-                        .padding()
-                }
-            }
-            Divider()
-            
             List {
-                ForEach(filteredWho) { who in
-                    Button {
-                        if selection?.wrappedValue == who.id {
-                            selection?.wrappedValue = nil
-                        } else {
-                            selection?.wrappedValue = who.id
-                        }
-                    } label: {
-                        HStack {
-                            Text(who.name)
-                            Spacer()
+                Section {
+                    ForEach(filteredWho) { who in
+                        Button {
                             if selection?.wrappedValue == who.id {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.blue)
+                                selection?.wrappedValue = nil
+                            } else {
+                                selection?.wrappedValue = who.id
                             }
+                        } label: {
+                            HStack {
+                                Text(who.name)
+                                Spacer()
+                                if selection?.wrappedValue == who.id {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.blue)
+                                }
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .deleteDisabled(selection != nil)
                     }
-                    .buttonStyle(.plain)
-                    .deleteDisabled(selection != nil)
+                    .onDelete{ offsets in
+                        for index in offsets {
+                            modelContext.delete(filteredWho[index])
+                        }
+                    }
                 }
-                .onDelete{ offsets in
-                    for index in offsets {
-                        modelContext.delete(filteredWho[index])
+                
+                if nameCheck == .ok {
+                    Section {
+                        Button { addWho() } label: {
+                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
+                        }
+                    }
+                } else if nameCheck == .duplicate {
+                    Section {
+                        Text("すでに存在する名前です")
+                            .foregroundStyle(.red)
                     }
                 }
             }
-            .searchable(text: $searchName)
+            .searchable(
+                text: $searchName,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "検索、または新しい名前を入力"
+            )
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
         }
