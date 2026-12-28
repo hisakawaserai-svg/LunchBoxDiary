@@ -54,6 +54,16 @@ struct SettingsView: View {
                             openURL(url)
                         }
                     }
+                    if let url = SupportInfo.privacyPolicyURL {
+                        ExternalLinkRow(text: "プライバシーポリシー", iconName: "hand.raised") {
+                            openURL(url)
+                        }
+                    }
+                    if let url = SupportInfo.supportURL {
+                        ExternalLinkRow(text: "サポートページ", iconName: "globe") {
+                            openURL(url)
+                        }
+                    }
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }

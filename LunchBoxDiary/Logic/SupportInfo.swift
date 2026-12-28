@@ -14,4 +14,6 @@ enum SupportInfo {
         guard !appID.isEmpty else { return nil }
         return URL(string: "https://apps.apple.com/app/id\(appID)?action=write-review")
     }
+    static let privacyPolicyURL: URL? = nil // ページ公開後に入れる
+    static let supportURL: URL? = nil // ページ公開後に入れる
 }
