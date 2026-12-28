@@ -36,11 +36,10 @@ struct SettingsView: View {
                     NavigationLink {
                         // フレームブランチで作成予定
                     } label: {
-                        HStack {
-                            Label("デフォルトのフレーム", systemImage: "photo.artframe")
-                            Spacer()
+                        LabeledContent {
                             Text(defaultTheme.displayName)
-                                .foregroundStyle(.secondary)
+                        } label: {
+                            Label("デフォルトのフレーム", systemImage: "photo.artframe")
                         }
                     }
                 }
