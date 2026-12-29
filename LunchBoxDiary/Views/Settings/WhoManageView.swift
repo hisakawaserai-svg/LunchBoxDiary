@@ -104,7 +104,7 @@ struct WhoManageView: View {
                     }
                 } header: {
                     HStack {
-                        Text("登録済み(\(filteredWho.count)人)")
+                        Text(searchName.isEmpty ? "登録済み(\(filteredWho.count)人)" : " 該当者(\(filteredWho.count)人)")
                         Spacer()
                         if selection != nil {
                             Text(selection?.wrappedValue != nil ? "1人選択中" : "選択なし")
