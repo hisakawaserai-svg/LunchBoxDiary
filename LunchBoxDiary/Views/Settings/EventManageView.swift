@@ -88,6 +88,8 @@ struct EventManageView: View {
             }
             .searchable(text: $searchName)
         }
+        .navigationTitle("イベント")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
