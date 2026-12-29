@@ -14,11 +14,9 @@ struct EventManageView: View {
     
     @Query(sort: \Event.name) private var events: [Event]
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismissSearch) private var dismissSearch
     
-    @State private var name: String = ""
-    @State private var checkMessage: NameCheckResult?
     @State private var searchName: String = ""
-    @FocusState private var isFocused: Bool
     
     private var filteredEvents: [Event] {
         if searchName == "" {
@@ -26,41 +24,27 @@ struct EventManageView: View {
         }
         return events.filter { $0.name.localizedStandardContains(searchName) }
     }
+    private var trimmedName: String {
+        searchName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    private var nameCheck: NameCheckResult {
+        NameCheckResult.checkName(trimmedName, existing: events.map(\.name))
+    }
+    
+    private func addEvent() {
+        let event = Event(name: trimmedName)
+        modelContext.insert(event)
+        if selection != nil { selection?.wrappedValue.insert(event.id) }
+        searchName = ""
+        dismissSearch()
+    }
     
     var body: some View {
         VStack {
-            Text("登録したいイベント名を入力してください")
-            HStack {
-                VStack(alignment: .leading) {
-                    TextField("名前", text: $name)
-                        .padding()
-                        .textFieldStyle(.roundedBorder)
-                        .focused($isFocused)
-                    Text(checkMessage?.message ?? "")
-                        .font(.caption)
-                        .foregroundColor(.red)
-                        .padding(.leading)
-                }
-                Button {
-                    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let check = NameCheckResult.checkName(trimmed, existing: events.map(\.name))
-                
-                    if check == .ok {
-                        modelContext.insert(Event(name: trimmed))
-                        isFocused = false
-                        name = ""
-                        checkMessage = nil
-                    } else {
-                        checkMessage = (check)
-                    }
-                } label: {
-                    Image(systemName: "plus.circle")
-                        .font(.title)
-                        .padding()
-                }
+            if !searchName.isEmpty {
+                CharCountRow(count: validChar(trimmedName), maxLength: nameMaxLength, errorMessage: nameCheck == .tooLong ? NameCheckResult.tooLong.message : nil)
+                    .padding(.horizontal)
             }
-            Divider()
-            
             List {
                 ForEach(filteredEvents) { event in
                     let selected = selection?.wrappedValue.contains(event.id) ?? false
@@ -85,8 +69,24 @@ struct EventManageView: View {
                         modelContext.delete(filteredEvents[index])
                     }
                 }
+                if nameCheck == .ok {
+                    Section {
+                        Button { addEvent() } label: {
+                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
+                        }
+                    }
+                } else if nameCheck == .duplicate {
+                    Section {
+                        Text("すでに存在する名前です")
+                            .foregroundStyle(.red)
+                    }
+                }
             }
-            .searchable(text: $searchName)
+            .searchable(
+                text: $searchName,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "検索、または新しい名前を入力"
+            )
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
         }
