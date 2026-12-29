@@ -10,6 +10,10 @@ import SwiftData
 
 @main
 struct LunchBoxDiaryApp: App {
+    init() {
+        UITextField.appearance().clearButtonMode = .whileEditing
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
