@@ -19,6 +19,7 @@ struct WhoManageView: View {
     @State private var searchName: String = ""
     @State private var deleteTarget: Who?
     @State private var isShowDeleteAlert = false
+    @State private var editTarget: Who?
     
     private var filteredWho: [Who] {
         if searchName == "" {
@@ -100,6 +101,21 @@ struct WhoManageView: View {
                                 Label("削除", systemImage: "trash")
                             }
                             .tint(.red)
+                            
+                            Button { editTarget = who } label: {
+                                Label("編集", systemImage: "pencil")
+                            }
+                        }
+                        .contextMenu {
+                            Button { editTarget = who } label: {
+                                Label("編集", systemImage: "pencil")
+                            }
+                            Button(role: .destructive) {
+                                deleteTarget = who
+                                isShowDeleteAlert = true
+                            } label: {
+                                Label("削除", systemImage: "trash")
+                            }
                         }
                     }
                 } header: {
@@ -144,6 +160,12 @@ struct WhoManageView: View {
                 }
             } message: {
                 Text("この操作は、取り消せません。")
+            }
+            .sheet(item: $editTarget) { who in
+                EditNameSheet(
+                    initialName: who.name,
+                    otherNames: whos.filter { $0.name != who.name }.map(\.name),
+                    onSave: { who.name = $0 })
             }
         }
         .navigationTitle("誰に")
