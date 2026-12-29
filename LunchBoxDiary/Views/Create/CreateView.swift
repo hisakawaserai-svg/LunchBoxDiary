@@ -109,13 +109,6 @@ struct CreateView: View {
             showIssueAlert = true
         }
     }
-    @ViewBuilder private func textIssue(_ validation: ValidationIssue) -> some View {
-        if issues.contains(validation) {
-            Text(validation.message)
-                .font(.caption)
-                .foregroundColor(.red)
-        }
-    }
 
     var body: some View {
         NavigationStack {
@@ -151,19 +144,7 @@ struct CreateView: View {
                         VStack(alignment: .leading) {
                             TextField("タイトル", text: $title)
                                 .focused($focusedField, equals: .title)
-                            HStack {
-                                if issues.contains(.charLimit) {
-                                    textIssue(.charLimit)
-                                } else {
-                                    Text("全角は2文字分")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Text("\(titleCount) / \(titleMaxLength)")
-                                    .font(.caption)
-                                    .foregroundColor(titleCount > titleMaxLength ? .red : .secondary)
-                            }
+                            CharCountRow(count: titleCount, maxLength: titleMaxLength, errorMessage: issues.contains(.charLimit) ? ValidationIssue.charLimit.message : nil)
                         }
                     }
                     Section {

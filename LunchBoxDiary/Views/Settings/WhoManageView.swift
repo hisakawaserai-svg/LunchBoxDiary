@@ -17,6 +17,8 @@ struct WhoManageView: View {
     @Environment(\.dismissSearch) private var dismissSearch
     
     @State private var searchName: String = ""
+    @State private var deleteTarget: Who?
+    @State private var isShowDeleteAlert = false
     
     private var filteredWho: [Who] {
         if searchName == "" {
@@ -41,6 +43,10 @@ struct WhoManageView: View {
     
     var body: some View {
         VStack {
+            if !searchName.isEmpty {
+                CharCountRow(count: validChar(trimmedName), maxLength: nameMaxLength, errorMessage: nameCheck == .tooLong ? NameCheckResult.tooLong.message : nil)
+                    .padding(.horizontal)
+            }
             List {
                 if searchName == "" {
                     VStack {
@@ -85,12 +91,15 @@ struct WhoManageView: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .deleteDisabled(selection != nil)
                         .accessibilityAddTraits(isOn ? .isSelected : [])
-                    }
-                    .onDelete{ offsets in
-                        for index in offsets {
-                            modelContext.delete(filteredWho[index])
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                deleteTarget = who
+                                isShowDeleteAlert = true
+                            } label: {
+                                Label("削除", systemImage: "trash")
+                            }
+                            .tint(.red)
                         }
                     }
                 } header: {
@@ -123,10 +132,24 @@ struct WhoManageView: View {
             )
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .alert("「\(deleteTarget?.name ?? "")」を削除しますか？", isPresented: $isShowDeleteAlert) {
+                Button("キャンセル", role: .cancel) {}
+                Button("削除", role: .destructive) {
+                    if let deleteTarget {
+                        if selection?.wrappedValue == deleteTarget.id {
+                            selection?.wrappedValue = nil
+                        }
+                        modelContext.delete(deleteTarget)
+                    }
+                }
+            } message: {
+                Text("この操作は、取り消せません。")
+            }
         }
         .navigationTitle("誰に")
         .navigationBarTitleDisplayMode(.inline)
         .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .vertical)
+        .animation(.easeInOut(duration: 0.1), value: searchName)
     }
 }
 
