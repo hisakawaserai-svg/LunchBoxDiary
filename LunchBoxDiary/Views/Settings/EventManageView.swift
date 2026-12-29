@@ -19,6 +19,7 @@ struct EventManageView: View {
     @State private var searchName: String = ""
     @State private var deleteTarget: Event?
     @State private var isShowDeleteAlert: Bool = false
+    @State private var editTarget: Event?
     
     private var filteredEvents: [Event] {
         if searchName == "" {
@@ -96,8 +97,16 @@ struct EventManageView: View {
                                 Label("削除", systemImage: "trash")
                             }
                             .tint(.red)
+                            
+                            Button { editTarget = event } label: {
+                                Label("編集", systemImage: "pencil")
+                            }
                         }
                         .contextMenu {
+                            Button { editTarget = event } label: {
+                                Label("編集", systemImage: "pencil")
+                            }
+                            
                             Button(role: .destructive) {
                                 deleteTarget = event
                                 isShowDeleteAlert = true
@@ -158,6 +167,13 @@ struct EventManageView: View {
                 }
             } message: {
                 Text("このイベントが付いた記録は残ります。この操作は取り消せません。")
+            }
+            .sheet(item: $editTarget) { event in
+                EditNameSheet(
+                    initialName: event.name,
+                    otherNames: events.filter { $0.name != event.name }.map(\.name),
+                    onSave: { event.name = $0 }
+                )
             }
         }
         .navigationTitle("イベント")
