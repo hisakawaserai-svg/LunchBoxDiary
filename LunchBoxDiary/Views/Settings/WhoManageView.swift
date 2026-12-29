@@ -169,7 +169,7 @@ struct WhoManageView: View {
                     }
                 }
             } message: {
-                Text("この操作は、取り消せません。")
+                Text("この人が付いた記録は残ります。この操作は取り消せません。")
             }
             .sheet(item: $editTarget) { who in
                 EditNameSheet(
