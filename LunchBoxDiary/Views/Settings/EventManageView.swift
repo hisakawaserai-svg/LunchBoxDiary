@@ -17,6 +17,8 @@ struct EventManageView: View {
     @Environment(\.dismissSearch) private var dismissSearch
     
     @State private var searchName: String = ""
+    @State private var deleteTarget: Event?
+    @State private var isShowDeleteAlert: Bool = false
     
     private var filteredEvents: [Event] {
         if searchName == "" {
@@ -86,11 +88,22 @@ struct EventManageView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isOn ? .isSelected : [])
-                        .deleteDisabled(selection != nil)
-                    }
-                    .onDelete{ offsets in
-                        for index in offsets {
-                            modelContext.delete(filteredEvents[index])
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                deleteTarget = event
+                                isShowDeleteAlert = true
+                            } label: {
+                                Label("削除", systemImage: "trash")
+                            }
+                            .tint(.red)
+                        }
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                deleteTarget = event
+                                isShowDeleteAlert = true
+                            } label: {
+                                Label("削除", systemImage: "trash")
+                            }
                         }
                     }
                 } header: {
@@ -123,6 +136,29 @@ struct EventManageView: View {
             )
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .alert("「\(deleteTarget?.name ?? "")」を削除しますか？", isPresented: $isShowDeleteAlert) {
+                Button("キャンセル", role: .cancel) {}
+                Button("削除", role: .destructive) {
+                    if let deleteTarget {
+                        selection?.wrappedValue.remove(deleteTarget.id)
+                        
+                        let targetID = deleteTarget.id
+                        let descriptor = FetchDescriptor<LunchBox>(
+                            predicate: #Predicate { lunch in
+                                lunch.events.flatMap { $0.contains(where: { $0.id == targetID }) } == true
+                            }
+                        )
+                        let lunches = (try? modelContext.fetch(descriptor)) ?? []
+                        for lunch in lunches {
+                            lunch.events?.removeAll{ $0.id == targetID }
+                        }
+                        
+                        modelContext.delete(deleteTarget)
+                    }
+                }
+            } message: {
+                Text("このイベントが付いた記録は残ります。この操作は取り消せません。")
+            }
         }
         .navigationTitle("イベント")
         .navigationBarTitleDisplayMode(.inline)
