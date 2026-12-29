@@ -21,6 +21,7 @@ struct EditNameSheet: View {
     @State private var name = ""
     @ScaledMetric private var sheetHeight = 160
     @ScaledMetric private var textFieldHeight = 44
+    @FocusState private var isFocused: Bool
     
     private var trimmed: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -33,6 +34,7 @@ struct EditNameSheet: View {
         NavigationStack {
             VStack {
                 TextField("名前", text: $name, prompt: Text("名前を入力してください"))
+                    .focused($isFocused)
                     .padding(12)
                     .frame(height: textFieldHeight)
                     .overlay {
@@ -60,6 +62,7 @@ struct EditNameSheet: View {
                     .disabled(check != .ok)
                 }
             }
+            .onAppear { isFocused = true }
         }
         .presentationDetents([.height(sheetHeight)])
     }
