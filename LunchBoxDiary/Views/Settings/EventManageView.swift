@@ -46,29 +46,42 @@ struct EventManageView: View {
                     .padding(.horizontal)
             }
             List {
-                ForEach(filteredEvents) { event in
-                    let selected = selection?.wrappedValue.contains(event.id) ?? false
-                    Button {
-                        selection?.wrappedValue.toggle(event.id)
-                    } label: {
-                        HStack {
-                            Text(event.name)
-                            Spacer()
-                            if selection != nil {
-                                Image(systemName: selected ? "checkmark.square" : "square")
-                                    .foregroundStyle(.blue)
+                Section {
+                    ForEach(filteredEvents) { event in
+                        let isOn = selection?.wrappedValue.contains(event.id) ?? false
+                        Button {
+                            selection?.wrappedValue.toggle(event.id)
+                        } label: {
+                            HStack {
+                                Text(event.name)
+                                Spacer()
+                                Image(systemName: "checkmark")
+                                    .opacity(isOn ? 1 : 0)
+                                    .foregroundStyle(Color.accentColor)
+                                    .frame(width: 18)
+                                    .accessibilityHidden(true)
                             }
+                            .contentShape(.rect)
                         }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                        .deleteDisabled(selection != nil)
                     }
-                    .buttonStyle(.plain)
-                    .deleteDisabled(selection != nil)
-                }
-                .onDelete{ offsets in
-                    for index in offsets {
-                        modelContext.delete(filteredEvents[index])
+                    .onDelete{ offsets in
+                        for index in offsets {
+                            modelContext.delete(filteredEvents[index])
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text(searchName.isEmpty ? "登録済み(\(filteredEvents.count)件)" : " 該当(\(filteredEvents.count)件)")
+                        Spacer()
+                        if let selection {
+                            Text(selection.wrappedValue.isEmpty ? "選択なし" : "\(selection.wrappedValue.count)件選択中")
+                        }
                     }
                 }
+                
                 if nameCheck == .ok {
                     Section {
                         Button { addEvent() } label: {
