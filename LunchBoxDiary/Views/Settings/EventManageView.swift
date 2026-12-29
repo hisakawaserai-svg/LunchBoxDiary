@@ -9,23 +9,23 @@ import SwiftUI
 import SwiftData
 
 struct EventManageView: View {
-    @Environment(\.modelContext) private var modelContext
+    let selection: Binding<Set<UUID>>?
+    init(selection: Binding<Set<UUID>>? = nil) { self.selection = selection }
     
     @Query(sort: \Event.name) private var events: [Event]
+    @Environment(\.modelContext) private var modelContext
+    
+    @State private var name: String = ""
+    @State private var checkMessage: NameCheckResult?
+    @State private var searchName: String = ""
+    @FocusState private var isFocused: Bool
+    
     private var filteredEvents: [Event] {
         if searchName == "" {
             return events
         }
         return events.filter { $0.name.localizedStandardContains(searchName) }
     }
-    
-    @FocusState private var isFocused: Bool
-    @State private var name: String = ""
-    @State private var checkMessage: NameCheckResult?
-    
-    let selection: Binding<Set<UUID>>?
-    init(selection: Binding<Set<UUID>>? = nil) { self.selection = selection }
-    @State private var searchName: String = ""
     
     var body: some View {
         VStack {
