@@ -87,9 +87,13 @@ struct EventManageView: View {
                 }
             }
             .searchable(text: $searchName)
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle("イベント")
         .navigationBarTitleDisplayMode(.inline)
+        .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .vertical)
+        .animation(.easeInOut(duration: 0.1), value: searchName)
     }
 }
 
