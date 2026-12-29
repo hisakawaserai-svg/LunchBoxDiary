@@ -46,6 +46,27 @@ struct EventManageView: View {
                     .padding(.horizontal)
             }
             List {
+                if searchName == "" {
+                    VStack {
+                        Image(systemName: "flag")
+                            .font(.title2)
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 56, height: 56)
+                            .background(Color.accentColor.opacity(0.12), in: .circle)
+                            .accessibilityHidden(true)
+                        
+                        Text("お弁当の日の出来事を登録します。\n(例: 運動会、遠足)")
+                            .font(.footnote)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                
                 Section {
                     ForEach(filteredEvents) { event in
                         let isOn = selection?.wrappedValue.contains(event.id) ?? false
