@@ -155,6 +155,16 @@ struct WhoManageView: View {
                         if selection?.wrappedValue == deleteTarget.id {
                             selection?.wrappedValue = nil
                         }
+                        
+                        let targetID = deleteTarget.id
+                        let descriptor = FetchDescriptor<LunchBox>(
+                            predicate: #Predicate { $0.who?.id == targetID }
+                        )
+                        let lunches = (try? modelContext.fetch(descriptor)) ?? []
+                        for lunch in lunches {
+                            lunch.who = nil
+                        }
+                        
                         modelContext.delete(deleteTarget)
                     }
                 }
