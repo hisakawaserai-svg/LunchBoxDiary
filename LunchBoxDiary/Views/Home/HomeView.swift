@@ -134,7 +134,7 @@ struct HomeView: View {
                             Text("\(month)月")
                                 .font(.largeTitle.bold())
                             Image(systemName: "chevron.down")
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(Color.accentColor)
                         }
                     }
                     .buttonStyle(.plain)

@@ -72,7 +72,7 @@ struct FilterView: View {
                                         .monospacedDigit()
                                     Image(systemName: "checkmark")
                                         .opacity(isOn ? 1 : 0)
-                                        .foregroundStyle(.blue)
+                                        .foregroundStyle(Color.accentColor)
                                         .frame(width: 18)
                                         .accessibilityHidden(true)
                                 }
