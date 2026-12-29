@@ -44,7 +44,7 @@ struct EditNameSheet: View {
                 CharCountRow(
                     count: validChar(trimmed),
                     maxLength: nameMaxLength,
-                    errorMessage: check == .tooLong ? NameCheckResult.tooLong.message : nil
+                    errorMessage: check == .ok ? nil : check.message
                 )
             }
             .padding(.horizontal)
