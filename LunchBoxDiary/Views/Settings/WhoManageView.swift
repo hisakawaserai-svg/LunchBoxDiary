@@ -23,8 +23,8 @@ struct WhoManageView: View {
     
     private var filteredWho: [Who] {
         let sorted = whos.sortedByName()
-        if searchName == "" { return sorted }
-        return sorted.filter { $0.name.localizedStandardContains(searchName) }
+        if trimmedName == "" { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(trimmedName) }
     }
     private var trimmedName: String {
         searchName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -43,12 +43,12 @@ struct WhoManageView: View {
     
     var body: some View {
         VStack {
-            if !searchName.isEmpty {
+            if !trimmedName.isEmpty {
                 CharCountRow(count: validChar(trimmedName), maxLength: nameMaxLength, errorMessage: nameCheck == .tooLong ? NameCheckResult.tooLong.message : nil)
                     .padding(.horizontal)
             }
             List {
-                if searchName == "" {
+                if trimmedName == "" {
                     VStack {
                         Image(systemName: "person")
                             .font(.title2)
@@ -132,7 +132,7 @@ struct WhoManageView: View {
                     }
                 } header: {
                     HStack {
-                        Text(searchName.isEmpty ? "登録済み(\(filteredWho.count)人)" : "検索結果(\(filteredWho.count)人)")
+                        Text(trimmedName.isEmpty ? "登録済み(\(filteredWho.count)人)" : "検索結果(\(filteredWho.count)人)")
                         Spacer()
                         if selection != nil {
                             Text(selection?.wrappedValue != nil ? "1人選択中" : "選択なし")

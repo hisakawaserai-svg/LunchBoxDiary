@@ -23,8 +23,8 @@ struct EventManageView: View {
     
     private var filteredEvents: [Event] {
         let sorted = events.sortedByName()
-        if searchName == "" { return sorted }
-        return sorted.filter { $0.name.localizedStandardContains(searchName) }
+        if trimmedName == "" { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(trimmedName) }
     }
     private var trimmedName: String {
         searchName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -43,12 +43,12 @@ struct EventManageView: View {
     
     var body: some View {
         VStack {
-            if !searchName.isEmpty {
+            if !trimmedName.isEmpty {
                 CharCountRow(count: validChar(trimmedName), maxLength: nameMaxLength, errorMessage: nameCheck == .tooLong ? NameCheckResult.tooLong.message : nil)
                     .padding(.horizontal)
             }
             List {
-                if searchName == "" {
+                if trimmedName == "" {
                     VStack {
                         Image(systemName: "flag")
                             .font(.title2)
@@ -129,7 +129,7 @@ struct EventManageView: View {
                     }
                 } header: {
                     HStack {
-                        Text(searchName.isEmpty ? "登録済み(\(filteredEvents.count)件)" : "検索結果(\(filteredEvents.count)件)")
+                        Text(trimmedName.isEmpty ? "登録済み(\(filteredEvents.count)件)" : "検索結果(\(filteredEvents.count)件)")
                         Spacer()
                         if let selection {
                             Text(selection.wrappedValue.isEmpty ? "選択なし" : "\(selection.wrappedValue.count)件選択中")
