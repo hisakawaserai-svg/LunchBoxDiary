@@ -164,6 +164,7 @@ struct EventManageView: View {
                         
                         modelContext.delete(deleteTarget)
                     }
+                    deleteTarget = nil
                 }
             } message: {
                 Text("このイベントが付いた記録は残ります。この操作は取り消せません。")

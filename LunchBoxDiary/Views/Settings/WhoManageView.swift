@@ -167,6 +167,7 @@ struct WhoManageView: View {
                         
                         modelContext.delete(deleteTarget)
                     }
+                    deleteTarget = nil
                 }
             } message: {
                 Text("この人が付いた記録は残ります。この操作は取り消せません。")
