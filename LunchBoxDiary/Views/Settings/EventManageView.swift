@@ -142,6 +142,7 @@ struct EventManageView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "検索、または新しい名前を入力"
             )
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .alert("「\(deleteTarget?.name ?? "")」を削除しますか？", isPresented: $isShowDeleteAlert) {
