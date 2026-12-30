@@ -64,7 +64,7 @@ struct CreateView: View {
         events.filter { selectedEventIDs.contains($0.id) }
     }
     private var selectedEventsSummary: String {
-        let names = selectedEvents.map(\.name).sorted()
+        let names = selectedEvents.sortedByName().map(\.name)
         guard let first = names.first else { return "未選択" }
         return first
     }

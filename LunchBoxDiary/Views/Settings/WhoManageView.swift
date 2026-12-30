@@ -11,7 +11,7 @@ import SwiftData
 struct WhoManageView: View {
     let selection: Binding<UUID?>?
     init(selection: Binding<UUID?>? = nil) { self.selection = selection }
-    @Query(sort: \Who.name) private var whos: [Who]
+    @Query private var whos: [Who]
     
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismissSearch) private var dismissSearch
@@ -22,10 +22,9 @@ struct WhoManageView: View {
     @State private var editTarget: Who?
     
     private var filteredWho: [Who] {
-        if searchName == "" {
-            return whos
-        }
-        return whos.filter { $0.name.localizedStandardContains(searchName) }
+        let sorted = whos.sortedByName()
+        if searchName == "" { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(searchName) }
     }
     private var trimmedName: String {
         searchName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -175,7 +174,8 @@ struct WhoManageView: View {
                 EditNameSheet(
                     initialName: who.name,
                     otherNames: whos.filter { $0.name != who.name }.map(\.name),
-                    onSave: { who.name = $0 })
+                    onSave: { who.name = $0 }
+                )
             }
         }
         .navigationTitle("誰に")

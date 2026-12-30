@@ -13,18 +13,20 @@ struct FilterView: View {
     let lunches: [LunchBox]
     
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Who.name) private var whos: [Who]
-    @Query(sort: \Event.name) private var events: [Event]
+    @Query private var whos: [Who]
+    @Query private var events: [Event]
     
     @State private var searchName: String = ""
     
     private var filteredWhos: [Who] {
-        guard let keyword = normalizedString(searchName) else { return whos }
-        return whos.filter { $0.name.localizedStandardContains(keyword) }
+        let sorted = whos.sortedByName()
+        guard let keyword = normalizedString(searchName) else { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(keyword) }
     }
     private var filteredEvents: [Event] {
-        guard let keyword = normalizedString(searchName) else { return events }
-        return events.filter { $0.name.localizedStandardContains(keyword) }
+        let sorted = events.sortedByName()
+        guard let keyword = normalizedString(searchName) else { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(keyword) }
     }
     // イベントを含む記録の件数
     private var eventCounts: [UUID: Int] {

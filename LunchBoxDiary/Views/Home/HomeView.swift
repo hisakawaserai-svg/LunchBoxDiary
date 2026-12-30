@@ -16,8 +16,8 @@ struct HomeView: View {
     
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \LunchBox.date) private var allLunches: [LunchBox]
-    @Query(sort: \Who.name) private var whos: [Who]
-    @Query(sort: \Event.name) private var events: [Event]
+    @Query private var whos: [Who]
+    @Query private var events: [Event]
     
     @State private var monthGroups: [MonthGroup] = MonthGroup.makeGroups(Date(), nil)
     @State private var displayedMonth: Date = Calendar.app.startOfMonth(for: Date())
@@ -38,7 +38,7 @@ struct HomeView: View {
         Dictionary(grouping: filteredLunches) { calendar.startOfDay(for: $0.date) }
     }
     private var selectedEventNames: String {
-        events
+        events.sortedByName()
             .filter { filter.eventIDs.contains($0.id) }
             .map(\.name)
             .joined(separator: "、")

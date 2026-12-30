@@ -12,7 +12,7 @@ struct EventManageView: View {
     let selection: Binding<Set<UUID>>?
     init(selection: Binding<Set<UUID>>? = nil) { self.selection = selection }
     
-    @Query(sort: \Event.name) private var events: [Event]
+    @Query private var events: [Event]
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismissSearch) private var dismissSearch
     
@@ -22,10 +22,9 @@ struct EventManageView: View {
     @State private var editTarget: Event?
     
     private var filteredEvents: [Event] {
-        if searchName == "" {
-            return events
-        }
-        return events.filter { $0.name.localizedStandardContains(searchName) }
+        let sorted = events.sortedByName()
+        if searchName == "" { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(searchName) }
     }
     private var trimmedName: String {
         searchName.trimmingCharacters(in: .whitespacesAndNewlines)
