@@ -17,7 +17,9 @@ extension Event: Named {}
 extension Sequence where Element: Named {
     func sortedByName() -> [Element] {
         self.sorted {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            let result = $0.name.localizedStandardCompare($1.name)
+            if result == .orderedSame { return $0.name < $1.name }
+            return result == .orderedAscending
         }
     }
 }
