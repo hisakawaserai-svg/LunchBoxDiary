@@ -69,6 +69,19 @@ struct EventManageView: View {
                     .listRowBackground(Color.clear)
                 }
                 
+                if nameCheck == .ok {
+                    Section {
+                        Button { addEvent() } label: {
+                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
+                        }
+                    }
+                } else if nameCheck == .duplicate {
+                    Section {
+                        Label("すでに存在する名前です", systemImage: "exclamationmark.circle")
+                            .foregroundStyle(.red)
+                    }
+                }
+                
                 Section {
                     ForEach(filteredEvents) { event in
                         let isOn = selection?.wrappedValue.contains(event.id) ?? false
@@ -121,19 +134,6 @@ struct EventManageView: View {
                         if let selection {
                             Text(selection.wrappedValue.isEmpty ? "選択なし" : "\(selection.wrappedValue.count)件選択中")
                         }
-                    }
-                }
-                
-                if nameCheck == .ok {
-                    Section {
-                        Button { addEvent() } label: {
-                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
-                        }
-                    }
-                } else if nameCheck == .duplicate {
-                    Section {
-                        Text("すでに存在する名前です")
-                            .foregroundStyle(.red)
                     }
                 }
             }

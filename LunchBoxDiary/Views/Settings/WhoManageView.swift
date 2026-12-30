@@ -69,6 +69,19 @@ struct WhoManageView: View {
                     .listRowBackground(Color.clear)
                 }
                 
+                if nameCheck == .ok {
+                    Section {
+                        Button { addWho() } label: {
+                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
+                        }
+                    }
+                } else if nameCheck == .duplicate {
+                    Section {
+                        Label("すでに存在する名前です", systemImage: "exclamationmark.circle")
+                            .foregroundStyle(.red)
+                    }
+                }
+                
                 Section {
                     ForEach(filteredWho) { who in
                         let isOn = selection?.wrappedValue == who.id
@@ -124,19 +137,6 @@ struct WhoManageView: View {
                         if selection != nil {
                             Text(selection?.wrappedValue != nil ? "1人選択中" : "選択なし")
                         }
-                    }
-                }
-                
-                if nameCheck == .ok {
-                    Section {
-                        Button { addWho() } label: {
-                            Label("「\(trimmedName)」を新規追加", systemImage: "plus.circle.fill")
-                        }
-                    }
-                } else if nameCheck == .duplicate {
-                    Section {
-                        Text("すでに存在する名前です")
-                            .foregroundStyle(.red)
                     }
                 }
             }
