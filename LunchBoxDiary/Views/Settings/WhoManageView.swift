@@ -176,7 +176,7 @@ struct WhoManageView: View {
             .sheet(item: $editTarget) { who in
                 EditNameSheet(
                     initialName: who.name,
-                    otherNames: whos.filter { $0.name != who.name }.map(\.name),
+                    otherNames: whos.filter { $0.id != who.id }.map(\.name),
                     onSave: { who.name = $0 }
                 )
             }

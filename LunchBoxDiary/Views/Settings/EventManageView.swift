@@ -173,7 +173,7 @@ struct EventManageView: View {
             .sheet(item: $editTarget) { event in
                 EditNameSheet(
                     initialName: event.name,
-                    otherNames: events.filter { $0.name != event.name }.map(\.name),
+                    otherNames: events.filter { $0.id != event.id }.map(\.name),
                     onSave: { event.name = $0 }
                 )
             }
