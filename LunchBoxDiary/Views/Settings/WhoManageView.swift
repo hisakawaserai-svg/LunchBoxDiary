@@ -152,20 +152,21 @@ struct WhoManageView: View {
                 Button("キャンセル", role: .cancel) {}
                 Button("削除", role: .destructive) {
                     if let deleteTarget {
-                        if selection?.wrappedValue == deleteTarget.id {
-                            selection?.wrappedValue = nil
-                        }
-                        
                         let targetID = deleteTarget.id
                         let descriptor = FetchDescriptor<LunchBox>(
                             predicate: #Predicate { $0.who?.id == targetID }
                         )
-                        let lunches = (try? modelContext.fetch(descriptor)) ?? []
-                        for lunch in lunches {
-                            lunch.who = nil
-                        }
                         
-                        modelContext.delete(deleteTarget)
+                        do {
+                            let lunches = try modelContext.fetch(descriptor)
+                            for lunch in lunches {
+                                lunch.who = nil
+                            }
+                            if selection?.wrappedValue == deleteTarget.id {
+                                selection?.wrappedValue = nil
+                            }
+                            modelContext.delete(deleteTarget)
+                        } catch { /* 取得に失敗したら、何も消さない */ }
                     }
                     deleteTarget = nil
                 }

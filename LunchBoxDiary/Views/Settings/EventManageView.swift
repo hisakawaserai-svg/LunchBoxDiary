@@ -149,20 +149,21 @@ struct EventManageView: View {
                 Button("キャンセル", role: .cancel) {}
                 Button("削除", role: .destructive) {
                     if let deleteTarget {
-                        selection?.wrappedValue.remove(deleteTarget.id)
-                        
                         let targetID = deleteTarget.id
                         let descriptor = FetchDescriptor<LunchBox>(
                             predicate: #Predicate { lunch in
                                 lunch.events.flatMap { $0.contains(where: { $0.id == targetID }) } == true
                             }
                         )
-                        let lunches = (try? modelContext.fetch(descriptor)) ?? []
-                        for lunch in lunches {
-                            lunch.events?.removeAll{ $0.id == targetID }
-                        }
                         
-                        modelContext.delete(deleteTarget)
+                        do {
+                            let lunches = try modelContext.fetch(descriptor)
+                            for lunch in lunches {
+                                lunch.events?.removeAll{ $0.id == targetID }
+                            }
+                            selection?.wrappedValue.remove(deleteTarget.id)
+                            modelContext.delete(deleteTarget)
+                        } catch { /* 取得に失敗したら、何も消さない */ }
                     }
                     deleteTarget = nil
                 }
