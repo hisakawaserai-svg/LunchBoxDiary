@@ -33,7 +33,7 @@ enum ValidationIssue {
 }
 
 /// 引数 title の文字数を重み付で返す（重み付| 1: A、1、スペース、記号 | 2: あ、漢字、全角英数）
-func validChar(_ title: String) -> Int {
+nonisolated func validChar(_ title: String) -> Int {
     let count = title.reduce(0) { result, char in
         result + (char.isASCII ? 1 : 2)
     }

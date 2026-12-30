@@ -42,7 +42,7 @@ final class LunchBox {
     }
     
     var eventNames: String {
-        (events ?? []).map(\.name).sorted().joined(separator: "、")
+        (events ?? []).sortedByName().map(\.name).joined(separator: "、")
     }
 }
 
