@@ -146,7 +146,7 @@ struct EventManageView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .alert("「\(deleteTarget?.name ?? "")」を削除しますか？", isPresented: $isShowDeleteAlert) {
-                Button("キャンセル", role: .cancel) {}
+                Button("キャンセル", role: .cancel) { deleteTarget = nil }
                 Button("削除", role: .destructive) {
                     if let deleteTarget {
                         let targetID = deleteTarget.id
