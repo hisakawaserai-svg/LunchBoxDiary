@@ -132,7 +132,7 @@ struct WhoManageView: View {
                     }
                 } header: {
                     HStack {
-                        Text(searchName.isEmpty ? "登録済み(\(filteredWho.count)人)" : " 該当者(\(filteredWho.count)人)")
+                        Text(searchName.isEmpty ? "登録済み(\(filteredWho.count)人)" : "検索結果(\(filteredWho.count)人)")
                         Spacer()
                         if selection != nil {
                             Text(selection?.wrappedValue != nil ? "1人選択中" : "選択なし")
@@ -143,7 +143,7 @@ struct WhoManageView: View {
             .searchable(
                 text: $searchName,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "検索、または新しい名前を入力"
+                prompt: "名前を検索・追加"
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
             .listStyle(.insetGrouped)
@@ -181,7 +181,9 @@ struct WhoManageView: View {
         }
         .navigationTitle("誰に")
         .navigationBarTitleDisplayMode(.inline)
-        .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .vertical)
+        .background{
+            Color(.systemGroupedBackground).ignoresSafeArea()
+        }
         .animation(.easeInOut(duration: 0.1), value: searchName)
     }
 }

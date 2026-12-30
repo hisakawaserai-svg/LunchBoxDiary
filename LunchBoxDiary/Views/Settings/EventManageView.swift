@@ -129,7 +129,7 @@ struct EventManageView: View {
                     }
                 } header: {
                     HStack {
-                        Text(searchName.isEmpty ? "登録済み(\(filteredEvents.count)件)" : " 該当(\(filteredEvents.count)件)")
+                        Text(searchName.isEmpty ? "登録済み(\(filteredEvents.count)件)" : "検索結果(\(filteredEvents.count)件)")
                         Spacer()
                         if let selection {
                             Text(selection.wrappedValue.isEmpty ? "選択なし" : "\(selection.wrappedValue.count)件選択中")
@@ -140,7 +140,7 @@ struct EventManageView: View {
             .searchable(
                 text: $searchName,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "検索、または新しい名前を入力"
+                prompt: "名前を検索・追加"
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
             .listStyle(.insetGrouped)
@@ -178,7 +178,9 @@ struct EventManageView: View {
         }
         .navigationTitle("イベント")
         .navigationBarTitleDisplayMode(.inline)
-        .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .vertical)
+        .background{
+            Color(.systemGroupedBackground).ignoresSafeArea()
+        }
         .animation(.easeInOut(duration: 0.1), value: searchName)
     }
 }
