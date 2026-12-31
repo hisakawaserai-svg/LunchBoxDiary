@@ -36,5 +36,6 @@ struct DefaultFrameView: View {
             Color(.systemGroupedBackground)
                 .ignoresSafeArea()
         }
+        .environment(\.canRotatePhoto, false)
     }
 }

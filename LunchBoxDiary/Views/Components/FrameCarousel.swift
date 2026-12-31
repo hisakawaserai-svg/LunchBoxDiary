@@ -45,10 +45,13 @@ struct FrameCarousel: View {
             }
             .frame(height: frameHeight + 24)
             
-            PageDots(count: FrameTheme.allCases.count,
-                     index: FrameTheme.allCases.firstIndex(of: theme) ?? 0)
-            .accessibilityHidden(true)
+            PageControl(
+                count: FrameTheme.allCases.count,
+                 index: Binding(
+                    get: { FrameTheme.allCases.firstIndex(of: theme) ?? 0 },
+                    set: { newIndex in withAnimation { scrolledTheme = FrameTheme.allCases[newIndex] } }
+                )
+            )
         }
-        .environment(\.canRotatePhoto, false)
     }
 }
