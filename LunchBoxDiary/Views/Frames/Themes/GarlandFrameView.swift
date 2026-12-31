@@ -10,7 +10,7 @@ import SwiftUI
 /// 19 ガーランド。写真は上部いっぱい、その上に旗の飾りを重ねる。
 /// 数値は、デザインキャンバス(19)から読み取った(カード左上が原点、1pt = 1px)。
 struct GarlandFrameView: View {
-    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = defaultDecoOpacity
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = FrameDefaults.decorationOpacity
 
     let color: Color
     @Binding var image: UIImage?
@@ -115,7 +115,7 @@ private struct FlagShape: Shape {
 #Preview {
     @Previewable @State var img: UIImage? = nil
     GarlandFrameView(
-        color: Color(hex: "#A8D8C3") ?? .green,
+        color: FrameDefaults.color,
         image: $img,
         title: "ハンバーグ弁当",
         date: Date()

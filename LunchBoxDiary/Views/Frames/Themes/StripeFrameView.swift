@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct StripeFrameView: View {
-    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = defaultDecoOpacity
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = FrameDefaults.decorationOpacity
     
     let color: Color
     @Binding var image: UIImage?
@@ -105,6 +105,6 @@ struct StripeBand: View {
     }()
     
     NavigationStack {
-        FrameView(theme: .stripe, color: .black, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+        FrameView(theme: .stripe, color: FrameDefaults.color, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
     }
 }

@@ -18,9 +18,8 @@ struct CreateView: View {
         _thumbImage = State(initialValue: lunch?.thumbnail)
         _date = State(initialValue: lunch?.date ?? createDate ?? Date())
         _memo = State(initialValue: lunch?.memo ?? "")
-        _frameColor = State(initialValue: Color(hex: lunch?.frame.color ?? "#FF2D55") ?? .pink)
+        _frameColor = State(initialValue: Color(hex: lunch?.frame.color ?? defaultColor) ?? FrameDefaults.color)
         _frameTheme = State(initialValue: lunch?.frame.theme ?? defaultTheme)
-        _scrolledTheme = State(initialValue: lunch?.frame.theme ?? defaultTheme)
         _selectedEventIDs = State(initialValue: Set(lunch?.events?.map(\.id) ?? []))
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
@@ -41,7 +40,6 @@ struct CreateView: View {
     @State private var selectedEventIDs: Set<UUID>
     @State private var frameColor: Color
     @State private var frameTheme: FrameTheme
-    @State private var scrolledTheme: FrameTheme?
     @State private var uiImage: UIImage?
     @State private var mainImage: Data?
     @State private var thumbImage: Data?
@@ -58,7 +56,8 @@ struct CreateView: View {
     @State private var showSaveAlert = false
     @State private var showIssueAlert = false
     
-    private let defaultTheme: FrameTheme = FrameTheme(rawValue: UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? "") ?? .def
+    private let defaultTheme: FrameTheme = FrameTheme(rawValue: UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? "") ?? FrameDefaults.theme
+    private let defaultColor: String = UserDefaults.standard.string(forKey: StorageKey.defaultFrameColor) ?? FrameDefaults.colorHex
 
     private var selectedEvents: [Event] {
         events.filter { selectedEventIDs.contains($0.id) }
@@ -114,22 +113,8 @@ struct CreateView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if !isEditing {
-                    ScrollView(.horizontal) {
-                        LazyHStack(spacing: 16) {
-                            ForEach(FrameTheme.allCases, id: \.self) { t in
-                                FrameView(theme: t, color: frameColor, image: $uiImage, title: normalizedString(title), date: date)
-                            }
-                        }
-                        .scrollTargetLayout()
-                    }
-                    .frame(height: frameHeight + 24)
-                    .scrollPosition(id: $scrolledTheme)
-                    .onChange(of: scrolledTheme) {
-                        if let scrolledTheme { frameTheme = scrolledTheme }
-                    }
-                    .contentMargins(.horizontal, max((screenWidthPt - frameWidth) / 2, 0), for: .scrollContent)
-                    .scrollTargetBehavior(.viewAligned)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    FrameCarousel(image: $uiImage, theme: $frameTheme, color: frameColor, title: title, date: date)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     Button { focusedField = nil } label: {
                         CompactPreview(color: frameColor, image: uiImage, title: normalizedString(title), date: date, theme: frameTheme, crop: crop)

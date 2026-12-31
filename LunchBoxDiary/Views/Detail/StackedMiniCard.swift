@@ -16,7 +16,7 @@ struct StackedMiniCard: View {
     
     var body: some View {
         let layers = min(count, 3) - 1
-        let color: Color = Color(hex: lunch.frame.color) ?? .pink
+        let color: Color = Color(hex: lunch.frame.color) ?? FrameDefaults.color
         
         ZStack(alignment: .bottomLeading) {
             ForEach((0..<layers).reversed(), id: \.self) { i in

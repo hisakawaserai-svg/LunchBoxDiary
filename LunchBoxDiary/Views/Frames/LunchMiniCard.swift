@@ -19,7 +19,7 @@ struct LunchMiniCard: View {
     
     var body: some View {
         MiniCardView(
-            color: Color(hex: lunch.frame.color) ?? .pink,
+            color: Color(hex: lunch.frame.color) ?? FrameDefaults.color,
             image: uiImage,
             theme: lunch.frame.theme,
             label: label,
