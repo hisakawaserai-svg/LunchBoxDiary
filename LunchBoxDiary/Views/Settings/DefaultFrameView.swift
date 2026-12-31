@@ -23,9 +23,6 @@ struct DefaultFrameView: View {
     var body: some View {
         VStack(spacing: 8) {
             FrameCarousel(image: $image, theme: $defaultFrameTheme, color: FrameDefaults.color, title: defaultTitle, date: Date())
-            PageDots(count: FrameTheme.allCases.count,
-                     index: FrameTheme.allCases.firstIndex(of: defaultFrameTheme) ?? 0)
-                .accessibilityHidden(true)
             Text(defaultFrameTheme.displayName).font(.headline.weight(.semibold))
             Text(defaultFrameTheme.summary)
                 .font(.subheadline)
@@ -33,6 +30,7 @@ struct DefaultFrameView: View {
                 .multilineTextAlignment(.center)
         }
         .navigationTitle("フレーム")
+        .navigationBarTitleDisplayMode(.inline)
         .frame(maxHeight: .infinity, alignment: .top)
         .background {
             Color(.systemGroupedBackground)

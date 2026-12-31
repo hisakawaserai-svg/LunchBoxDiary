@@ -25,22 +25,29 @@ struct FrameCarousel: View {
     @State private var scrolledTheme: FrameTheme?
     
     var body: some View {
-        GeometryReader{ geo in
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 16) {
-                    ForEach(FrameTheme.allCases, id: \.self) { t in
-                        FrameView(theme: t, color: color, image: $image, title: normalizedString(title), date: date)
+        VStack(spacing: 4) {
+            GeometryReader{ geo in
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 16) {
+                        ForEach(FrameTheme.allCases, id: \.self) { t in
+                            FrameView(theme: t, color: color, image: $image, title: normalizedString(title), date: date)
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                .scrollPosition(id: $scrolledTheme)
+                .onChange(of: scrolledTheme) {
+                    if let scrolledTheme { theme = scrolledTheme }
+                }
+                .contentMargins(.horizontal, max((geo.size.width - frameWidth) / 2, 0), for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
             }
-            .scrollPosition(id: $scrolledTheme)
-            .onChange(of: scrolledTheme) {
-                if let scrolledTheme { theme = scrolledTheme }
-            }
-            .contentMargins(.horizontal, max((geo.size.width - frameWidth) / 2, 0), for: .scrollContent)
-            .scrollTargetBehavior(.viewAligned)
+            .frame(height: frameHeight + 24)
+            
+            PageDots(count: FrameTheme.allCases.count,
+                     index: FrameTheme.allCases.firstIndex(of: theme) ?? 0)
+            .accessibilityHidden(true)
         }
-        .frame(height: frameHeight + 24)
     }
 }
