@@ -49,5 +49,6 @@ struct FrameCarousel: View {
                      index: FrameTheme.allCases.firstIndex(of: theme) ?? 0)
             .accessibilityHidden(true)
         }
+        .environment(\.canRotatePhoto, false)
     }
 }
