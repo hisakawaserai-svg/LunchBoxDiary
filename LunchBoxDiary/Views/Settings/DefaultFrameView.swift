@@ -34,7 +34,7 @@ struct DefaultFrameView: View {
                     FullRowPicker(
                         picker: {
                             ColorPicker("", selection: color, supportsOpacity: false)
-                                .accessibilityLabel("フレーム色")
+                                .accessibilityLabel("標準の色")
                         }
                     ) {
                         LabeledContent {
@@ -42,7 +42,7 @@ struct DefaultFrameView: View {
                                 .frame(width: 28, height: 28)
                                 .overlay { Circle().stroke(.secondary) }
                         } label: {
-                            Label("フレーム色", systemImage: "paintpalette")
+                            Label("標準の色", systemImage: "paintpalette")
                                 .foregroundStyle(.primary)
                         }
                     }
