@@ -105,6 +105,6 @@ struct StripeBand: View {
     }()
     
     NavigationStack {
-        FrameView(theme: .stripe, color: .black, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+        FrameView(theme: .stripe, color: FrameDefaults.color, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
     }
 }

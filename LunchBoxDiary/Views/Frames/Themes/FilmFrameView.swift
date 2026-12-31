@@ -103,7 +103,7 @@ struct FilmFrameView: View {
     @Previewable @State var img: UIImage? = nil
     NavigationStack {
         FilmFrameView(
-            color: Color(hex: "#E4CFA2") ?? .yellow,
+            color: FrameDefaults.color,
             image: $img,
             title: "ハンバーグ弁当",
             date: Date()

@@ -19,7 +19,7 @@ struct DetailPageView: View {
         VStack {
             Form {
                 Section {
-                    FrameView(theme: lunch.frame.theme, color: Color(hex: lunch.frame.color) ?? .pink, image: $uiImage, title: lunch.title, date: lunch.date)
+                    FrameView(theme: lunch.frame.theme, color: Color(hex: lunch.frame.color) ?? FrameDefaults.color, image: $uiImage, title: lunch.title, date: lunch.date)
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())

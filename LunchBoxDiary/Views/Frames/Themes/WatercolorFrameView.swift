@@ -112,5 +112,5 @@ private struct Dot: Identifiable {
 
 #Preview {
     @Previewable @State var img: UIImage? = nil
-    WatercolorFrameView(color: .red, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+    WatercolorFrameView(color: FrameDefaults.color, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
 }

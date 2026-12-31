@@ -52,6 +52,6 @@ struct FrameView: View {
     }()
     
     NavigationStack {
-        FrameView(theme: .garland, color: .pink, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
+        FrameView(theme: .garland, color: FrameDefaults.color, image: $img, title: "春の彩り弁当 Lunch 2026 - Fresh Bento Box - Daily", date: Date())
     }
 }

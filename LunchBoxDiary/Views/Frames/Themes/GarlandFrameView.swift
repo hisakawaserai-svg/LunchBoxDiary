@@ -115,7 +115,7 @@ private struct FlagShape: Shape {
 #Preview {
     @Previewable @State var img: UIImage? = nil
     GarlandFrameView(
-        color: Color(hex: "#A8D8C3") ?? .green,
+        color: FrameDefaults.color,
         image: $img,
         title: "ハンバーグ弁当",
         date: Date()
