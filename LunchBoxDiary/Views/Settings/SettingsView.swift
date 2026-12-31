@@ -34,7 +34,7 @@ struct SettingsView: View {
                 
                 Section("フレーム") {
                     NavigationLink {
-                        // フレームブランチで作成予定
+                        DefaultFrameView()
                     } label: {
                         LabeledContent {
                             Text(defaultTheme.displayName)
