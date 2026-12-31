@@ -55,7 +55,7 @@ struct FrameCarousel: View {
             PageControl(
                 count: FrameTheme.allCases.count,
                  index: Binding(
-                    get: { FrameTheme.allCases.firstIndex(of: theme) ?? 0 },
+                    get: { FrameTheme.allCases.firstIndex(of: scrolledTheme ?? theme) ?? 0 },
                     set: { newIndex in withAnimation { scrolledTheme = FrameTheme.allCases[newIndex] } }
                 )
             )
