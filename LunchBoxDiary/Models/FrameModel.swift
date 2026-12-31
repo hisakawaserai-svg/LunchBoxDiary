@@ -37,6 +37,17 @@ extension FrameTheme {
         }
     }
     
+    /// テーマごとの、短い説明
+    var summary: String {
+        switch self {
+        case .def: "シンプルなグラデーションの枠"
+        case .garland: "上部に並ぶ旗の飾り"
+        case .film: "左右に並ぶフィルムの穴"
+        case .watercolor: "白い紙と水彩の丸い模様"
+        case .stripe: "上下の縁のしま模様"
+        }
+    }
+    
     /// テーマごとにグラデーション背景を定義
     func background(for color: Color, strength: Double = 1) -> AnyShapeStyle {
         switch self {

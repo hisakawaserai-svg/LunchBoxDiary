@@ -112,7 +112,7 @@ struct CreateView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if !isEditing {
-                    FrameCarousel(image: $uiImage, theme: $frameTheme, color: frameColor, title: title, date: date, screenWidthPt: screenWidthPt)
+                    FrameCarousel(image: $uiImage, theme: $frameTheme, color: frameColor, title: title, date: date)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     Button { focusedField = nil } label: {

@@ -21,8 +21,19 @@ struct DefaultFrameView: View {
     }
     
     var body: some View {
-        GeometryReader { geo in
-            FrameCarousel(image: $image, theme: $defaultFrameTheme, color: FrameDefaults.color, title: defaultTitle, date: Date(), screenWidthPt: geo.size.width)
+        VStack(spacing: 8) {
+            FrameCarousel(image: $image, theme: $defaultFrameTheme, color: FrameDefaults.color, title: defaultTitle, date: Date())
+            Text(defaultFrameTheme.displayName).font(.headline.weight(.semibold))
+            Text(defaultFrameTheme.summary)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .navigationTitle("フレーム")
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background {
+            Color(.systemGroupedBackground)
+                .ignoresSafeArea()
         }
     }
 }
