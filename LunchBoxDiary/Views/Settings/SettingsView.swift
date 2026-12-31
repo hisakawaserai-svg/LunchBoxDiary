@@ -10,7 +10,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @AppStorage(StorageKey.defaultFrameTheme) private var defaultTheme: FrameTheme = .def
+    @AppStorage(StorageKey.defaultFrameTheme) private var defaultTheme: FrameTheme = FrameDefaults.theme
     
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""

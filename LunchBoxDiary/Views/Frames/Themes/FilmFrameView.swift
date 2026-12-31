@@ -10,7 +10,7 @@ import SwiftUI
 /// 25 フィルム。左右に穴のあいた黒い帯、写真は内側の小さい窓。
 /// 数値は、デザインキャンバス(25)をもとに、高さ256に合わせて調整した(カード左上が原点)。
 struct FilmFrameView: View {
-    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = defaultDecoOpacity
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity: Double = FrameDefaults.decorationOpacity
 
     let color: Color
     @Binding var image: UIImage?
