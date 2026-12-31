@@ -45,6 +45,9 @@ struct FrameCarousel: View {
                     .onChange(of: scrolledTheme) {
                         if let scrolledTheme { theme = scrolledTheme }
                     }
+                    .onChange(of: theme) {
+                        if scrolledTheme != theme { withAnimation { scrolledTheme = theme } }
+                    }
                     .contentMargins(.horizontal, max((geo.size.width - frameWidth) / 2, 0), for: .scrollContent)
                     .scrollTargetBehavior(.viewAligned)
                     .scrollIndicators(.hidden)

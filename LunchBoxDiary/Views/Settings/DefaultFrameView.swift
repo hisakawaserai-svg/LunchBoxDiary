@@ -13,6 +13,7 @@ struct DefaultFrameView: View {
     @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity = FrameDefaults.decorationOpacity
     
     @State private var image: UIImage? = UIImage(named: "00_original")
+    @State private var showResetAlert: Bool = false
     
     private var color: Binding<Color> {
         Binding(
@@ -66,6 +67,9 @@ struct DefaultFrameView: View {
                     }
                 }
             }
+            Button { showResetAlert = true } label: {
+                Text("初期設定に戻す")
+            }
         }
         .navigationTitle("フレーム")
         .navigationBarTitleDisplayMode(.inline)
@@ -73,6 +77,14 @@ struct DefaultFrameView: View {
         .background {
             Color(.systemGroupedBackground)
                 .ignoresSafeArea()
+        }
+        .alert("初期設定に戻しますか？", isPresented: $showResetAlert) {
+            Button("キャンセル", role: .cancel) {}
+            Button("OK", role: .destructive) {
+                defaultFrameTheme = FrameDefaults.theme
+                defaultFrameColor = FrameDefaults.colorHex
+                decorationOpacity = FrameDefaults.decorationOpacity
+            }
         }
         .environment(\.canRotatePhoto, false)
     }
