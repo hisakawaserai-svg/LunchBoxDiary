@@ -10,6 +10,7 @@ import SwiftUI
 struct DefaultFrameView: View {
     @AppStorage(StorageKey.defaultFrameTheme) private var defaultFrameTheme = FrameDefaults.theme
     @AppStorage(StorageKey.defaultFrameColor) private var defaultFrameColor = FrameDefaults.colorHex
+    @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity = FrameDefaults.decorationOpacity
     
     @State private var image: UIImage? = UIImage(named: "00_original")
     
@@ -45,6 +46,23 @@ struct DefaultFrameView: View {
                             Label("標準の色", systemImage: "paintpalette")
                                 .foregroundStyle(.primary)
                         }
+                    }
+                    
+                    VStack {
+                        LabeledContent {
+                            Text(decorationOpacity, format: .percent.precision(.fractionLength(0)))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        } label: {
+                            Label("飾りの濃さ", systemImage: "circle.lefthalf.striped.horizontal")
+                                .foregroundStyle(.primary)
+                        }
+                        Slider(
+                            value: $decorationOpacity,
+                            in: 0...1,
+                            step: 0.1,
+                            label: { Text("飾りの濃さ") }
+                        )
                     }
                 }
             }
