@@ -27,21 +27,28 @@ struct FrameCarousel: View {
     var body: some View {
         VStack(spacing: 4) {
             GeometryReader{ geo in
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: 16) {
-                        ForEach(FrameTheme.allCases, id: \.self) { t in
-                            FrameView(theme: t, color: color, image: $image, title: normalizedString(title), date: date)
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 16) {
+                            ForEach(FrameTheme.allCases, id: \.self) { t in
+                                FrameView(theme: t, color: color, image: $image, title: normalizedString(title), date: date)
+                            }
                         }
+                        .scrollTargetLayout()
                     }
-                    .scrollTargetLayout()
+                    // 最初の配置が終わる前だと位置が余白の分だけずれるため、少し待ってから移動する
+                    .task {
+                        try? await Task.sleep(for: .milliseconds(50))
+                        proxy.scrollTo(theme, anchor: .center)
+                    }
+                    .scrollPosition(id: $scrolledTheme)
+                    .onChange(of: scrolledTheme) {
+                        if let scrolledTheme { theme = scrolledTheme }
+                    }
+                    .contentMargins(.horizontal, max((geo.size.width - frameWidth) / 2, 0), for: .scrollContent)
+                    .scrollTargetBehavior(.viewAligned)
+                    .scrollIndicators(.hidden)
                 }
-                .scrollPosition(id: $scrolledTheme)
-                .onChange(of: scrolledTheme) {
-                    if let scrolledTheme { theme = scrolledTheme }
-                }
-                .contentMargins(.horizontal, max((geo.size.width - frameWidth) / 2, 0), for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollIndicators(.hidden)
             }
             .frame(height: frameHeight + 24)
             
