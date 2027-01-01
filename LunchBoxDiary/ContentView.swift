@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import StoreKit
 import SwiftData
 
 struct ContentView: View {
+    @AppStorage(StorageKey.savedCount) private var savedCount = 0
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.requestReview) private var requestReview
     
     @State private var isShowCreate: Bool = false
 
@@ -32,6 +35,11 @@ struct ContentView: View {
             .accessibilityLabel("記録を作成")
         }
         .frame(maxWidth: .infinity)
+        .onChange(of: savedCount) {
+            if ReviewPrompt.isMilestone(savedCount) {
+                requestReview()
+            }
+        }
         .fullScreenCover(isPresented: $isShowCreate) {
             CreateView()
         }
