@@ -277,7 +277,6 @@ struct CreateView: View {
                     get: { uiImage },
                     set: { uiImage = $0; crop = PhotoCrop() }
                 ),
-                screenWidthPt: screenWidthPt
             )
                 .presentationDetents([.height(220)])
         }
@@ -296,6 +295,7 @@ struct CreateView: View {
         .environment(\.addPhotoAction, { showPhotoSheet = true })
         .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)
         .environment(\.photoCrop, $crop)
+        .environment(\.screenWidthPt, screenWidthPt)
     }
 }
 
