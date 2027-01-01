@@ -12,4 +12,6 @@ enum StorageKey {
     static let defaultFrameTheme = "defaultFrameTheme"
     /// 新しく作る記録のはじめの色
     static let defaultFrameColor = "defaultFrameColor"
+    /// 新しく保存した記録の累計(レビューのお願いの節目を決める)
+    static let savedCount = "savedCount"
 }

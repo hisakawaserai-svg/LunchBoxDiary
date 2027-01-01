@@ -26,6 +26,7 @@ struct CreateView: View {
         _crop = State(initialValue: lunch?.crop ?? PhotoCrop())
     }
 
+    @AppStorage(StorageKey.savedCount) private var savedCount = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
@@ -102,6 +103,7 @@ struct CreateView: View {
                 lunch.crop = crop
             } else {
                 modelContext.insert(LunchBox(title: recordTitle, image: mainImage, thumbnail: thumbImage, date: date.startOfDay, memo: recordMemo, events: selectedEvents, who: selectedWho, frame: Frame(theme: frameTheme, color: frameColor.hexString), crop: crop))
+                savedCount += 1
             }
             dismiss()
         } else {
