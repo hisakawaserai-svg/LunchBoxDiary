@@ -13,4 +13,5 @@ extension EnvironmentValues {
     @Entry var addPhotoAction: (() -> Void)? = nil
     @Entry var photoIssue: ValidationIssue? = nil
     @Entry var photoCrop: Binding<PhotoCrop> = .constant(PhotoCrop())
+    @Entry var screenWidthPt: CGFloat = 0
 }

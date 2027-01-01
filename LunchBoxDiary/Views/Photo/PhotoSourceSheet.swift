@@ -11,11 +11,11 @@ import AVFoundation
 
 struct PhotoSourceSheet: View {
     @Binding var uiImage: UIImage?
-    let screenWidthPt: CGFloat
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.displayScale) private var scale  // 1ポイントあたりのpx数
     @Environment(\.openURL) private var openURL
+    @Environment(\.screenWidthPt) private var screenWidthPt
     
     @State private var selectedImage: PhotosPickerItem?
     @State private var showCamera: Bool = false
@@ -196,5 +196,5 @@ enum ImageError: Error {
 
 #Preview {
     @Previewable @State var uiImage: UIImage?
-    PhotoSourceSheet(uiImage: $uiImage, screenWidthPt: 1200)
+    PhotoSourceSheet(uiImage: $uiImage)
 }
