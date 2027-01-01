@@ -24,6 +24,8 @@ struct CreateView: View {
         _selectedWhoID = State(initialValue: lunch?.who?.id)
         _uiImage = State(initialValue: UIImage(data: lunch?.image ?? Data()))
         _crop = State(initialValue: lunch?.crop ?? PhotoCrop())
+        let raw = UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? ""
+        _carouselTheme = State(initialValue: FrameTheme(rawValue: raw) ?? FrameDefaults.theme)
     }
 
     @AppStorage(StorageKey.savedCount) private var savedCount = 0
@@ -56,6 +58,7 @@ struct CreateView: View {
     @State private var initial: Snapshot?
     @State private var showSaveAlert = false
     @State private var showIssueAlert = false
+    @State private var carouselTheme: FrameTheme
     
     private let defaultTheme: FrameTheme = FrameTheme(rawValue: UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? "") ?? FrameDefaults.theme
     private let defaultColor: String = UserDefaults.standard.string(forKey: StorageKey.defaultFrameColor) ?? FrameDefaults.colorHex
@@ -115,7 +118,7 @@ struct CreateView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if !isEditing {
-                    FrameCarousel(image: $uiImage, theme: $frameTheme, color: frameColor, title: title, date: date)
+                    FrameCarousel(image: $uiImage, theme: $carouselTheme, color: frameColor, title: title, date: date)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     Button { focusedField = nil } label: {
@@ -291,6 +294,8 @@ struct CreateView: View {
         } message: {
             Text(issues.map(\.message).joined(separator: "\n"))
         }
+        .onChange(of: carouselTheme) { frameTheme = carouselTheme }
+        .onChange(of: frameTheme) { carouselTheme = frameTheme }
         .environment(\.canRotatePhoto, true)
         .environment(\.addPhotoAction, { showPhotoSheet = true })
         .environment(\.photoIssue, issues.contains(.noImage) ? .noImage : nil)

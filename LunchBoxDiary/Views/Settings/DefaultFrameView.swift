@@ -8,12 +8,18 @@
 import SwiftUI
 
 struct DefaultFrameView: View {
+    init() {
+        let raw = UserDefaults.standard.string(forKey: StorageKey.defaultFrameTheme) ?? ""
+        _carouselTheme = State(initialValue: FrameTheme(rawValue: raw) ?? FrameDefaults.theme)
+    }
+    
     @AppStorage(StorageKey.defaultFrameTheme) private var defaultFrameTheme = FrameDefaults.theme
     @AppStorage(StorageKey.defaultFrameColor) private var defaultFrameColor = FrameDefaults.colorHex
     @AppStorage(StorageKey.decorationOpacity) private var decorationOpacity = FrameDefaults.decorationOpacity
 
     @State private var image: UIImage? = UIImage(named: "00_original")
     @State private var showResetAlert: Bool = false
+    @State private var carouselTheme: FrameTheme
 
     private var color: Binding<Color> {
         Binding(
@@ -28,7 +34,7 @@ struct DefaultFrameView: View {
         ScrollView {
             VStack(spacing: 24) {
                 VStack(spacing: 4) {
-                    FrameCarousel(image: $image, theme: $defaultFrameTheme, color: color.wrappedValue, title: defaultTitle, date: Date())
+                    FrameCarousel(image: $image, theme: $carouselTheme, color: color.wrappedValue, title: defaultTitle, date: Date())
                     Text(defaultFrameTheme.displayName)
                         .font(.headline.weight(.semibold))
                         .padding(.horizontal, 16)
@@ -106,6 +112,8 @@ struct DefaultFrameView: View {
                 decorationOpacity = FrameDefaults.decorationOpacity
             }
         }
+        .onChange(of: carouselTheme) { defaultFrameTheme = carouselTheme }
+        .onChange(of: defaultFrameTheme) { carouselTheme = defaultFrameTheme }
         .environment(\.canRotatePhoto, false)
     }
 }
